@@ -1,0 +1,87 @@
+# 🎉 PartyManager
+
+A self-hosted, real-time dashboard for running a house party: a collaborative Spotify jukebox, a live bar ordering system, and an admin panel to run the night — all synced instantly across every connected device via Socket.IO.
+
+## Features
+
+**Jukebox**
+- Guests search Spotify and queue tracks straight from their phone
+- Live "now playing" card, updated in real time
+- Per-browser recap of the tracks you personally added, with their position in the queue
+
+**Bar**
+- Order cocktails by name, with an optional note ("no ice", "less sugar"...)
+- Cocktails are grouped into tags/categories, in an order you fully control
+- A "🔥 Popular" badge is computed automatically from the night's actual orders (and can also be pinned manually)
+- Guests can submit their own cocktail creations, built from existing ingredients, published instantly in their own dedicated section
+
+**Ingredient-driven availability**
+- Cocktail availability is derived from ingredient stock, not set by hand
+- Toggle an ingredient off and every cocktail that needs it goes out of stock automatically — toggle it back on and they return, in real time
+
+**Admin panel**
+- Order tracking (pending / settled), with per-order notes and, for guest-made cocktails, the recipe used
+- Full CRUD for cocktails and ingredients
+- One-tap availability toggling, meant to be used mid-party without friction
+- Spotify playback queue control
+
+## Tech stack
+
+Python, Flask, Flask-SocketIO, the Spotify Web API. State is kept in flat JSON files (`menu.json`, `ingredients.json`) — no database, by design: this is built to run locally for the duration of one party, not as a production service.
+
+## Getting started
+
+### Prerequisites
+
+- Python 3.10+
+- A [Spotify Developer](https://developer.spotify.com/dashboard) app (free) for the Client ID / Secret
+
+### Installation
+
+```bash
+git clone https://github.com/Kerolite/PartyManager.git
+cd PartyManager
+pip install -r requirements.txt
+cp .env.example .env
+```
+
+Fill in `.env` with your Spotify app credentials:
+
+```
+SPOTIFY_CLIENT_ID=your_client_id
+SPOTIFY_CLIENT_SECRET=your_client_secret
+```
+
+In your Spotify app settings, add `http://127.0.0.1:5000/callback` as a Redirect URI.
+
+### Running
+
+```bash
+python main.py
+```
+
+| Page  | URL |
+|-------|-----|
+| Admin | `http://127.0.0.1:5000/admin` |
+| Jukebox | `http://<your-local-ip>:5000/` |
+| Bar | `http://<your-local-ip>:5000/bar` |
+
+Log in with Spotify from `/admin` before the party starts to enable search and queueing.
+
+## Project structure
+
+```
+main.py                    Flask app, Socket.IO events, all routes
+menu.json                  Cocktails (persisted, hot-reloaded on change)
+ingredients.json           Ingredient stock (persisted, hot-reloaded on change)
+templates/
+  jukebox.html              Guest-facing music search & queue
+  bar.html                  Guest-facing menu, ordering, and cocktail creation
+  admin.html                 Orders + quick availability toggles
+  admin_cocktails.html       Full cocktail management
+  admin_ingredients.html     Full ingredient management
+```
+
+## License
+
+Personal project, shared as-is for reference. No license file yet — ask before reusing in anything beyond a fork.

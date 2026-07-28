@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🎵 Jukebox</title>
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0d0d0f;
+    --surface: #18181c;
+    --surface2: #222228;
+    --accent: #1ed760;
+    --accent2: #7c3aed;
+    --text: #f0f0f0;
+    --muted: #888;
+    --radius: 12px;
+  }
+  body { background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; min-height: 100vh; }
+
+  header {
+    padding: 24px 20px 16px;
+    display: flex; align-items: center; gap: 12px;
+    border-bottom: 1px solid #ffffff0f;
+  }
+  header h1 { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.02em; }
+  .logo { width: 36px; height: 36px; background: var(--accent); border-radius: 50%; display: grid; place-items: center; font-size: 1.1rem; flex-shrink: 0; }
+  .bar-link { margin-left: auto; color: var(--muted); text-decoration: none; font-size: 0.85rem; border: 1px solid #ffffff15; padding: 6px 12px; border-radius: 20px; white-space: nowrap; }
+  .bar-link:hover { border-color: var(--accent); color: var(--accent); }
+
+  .search-wrap { padding: 20px; position: relative; }
+  #search-input {
+    width: 100%; padding: 14px 48px 14px 18px;
+    background: var(--surface); border: 1px solid #ffffff15;
+    border-radius: var(--radius); color: var(--text);
+    font-size: 1rem; outline: none; transition: border-color .2s;
+  }
+  #search-input:focus { border-color: var(--accent); }
+  #search-input::placeholder { color: var(--muted); }
+  .search-icon { position: absolute; right: 36px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; font-size: 1.1rem; }
+
+  #results { padding: 0 20px; display: flex; flex-direction: column; gap: 8px; }
+  .track {
+    background: var(--surface); border-radius: var(--radius);
+    display: flex; align-items: center; gap: 14px; padding: 10px 14px;
+    cursor: pointer; border: 1px solid transparent; transition: border-color .15s, background .15s;
+  }
+  .track:hover { border-color: var(--accent); background: var(--surface2); }
+  .track img { width: 48px; height: 48px; border-radius: 6px; object-fit: cover; flex-shrink: 0; background: var(--surface2); }
+  .track-info { flex: 1; min-width: 0; }
+  .track-name { font-size: 0.95rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .track-artist { font-size: 0.8rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .add-btn {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--accent); border: none; cursor: pointer;
+    display: grid; place-items: center; font-size: 1.3rem; flex-shrink: 0;
+    transition: transform .15s, background .15s;
+  }
+  .add-btn:hover { transform: scale(1.1); background: #1fef6a; }
+  .add-btn.loading { background: var(--surface2); animation: pulse 1s infinite; }
+  .add-btn.done { background: #ffffff20; color: var(--accent); }
+
+  .section-title { padding: 0 20px; font-size: 0.75rem; font-weight: 600; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; margin: 24px 0 10px; }
+
+  #queue-list, #my-tracks-list { padding: 0 20px 32px; display: flex; flex-direction: column; gap: 6px; }
+  .q-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 12px; border-radius: 8px;
+    background: #ffffff06; font-size: 0.85rem;
+  }
+  .q-item img { width: 34px; height: 34px; border-radius: 4px; object-fit: cover; background: var(--surface2); }
+  .q-name { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .q-artist { color: var(--muted); font-size: 0.78rem; }
+  .q-time { margin-left: auto; color: var(--muted); font-size: 0.75rem; white-space: nowrap; }
+
+  .empty { color: var(--muted); font-size: 0.9rem; padding: 16px 20px; font-style: italic; }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--accent); color: #000; padding: 12px 20px;
+    border-radius: 24px; font-weight: 600; font-size: 0.9rem;
+    transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+    white-space: nowrap; z-index: 99;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.error { background: #e74c3c; color: #fff; }
+
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+  .spinner { display: inline-block; padding: 20px; color: var(--muted); font-size: 0.9rem; }
+
+  /* Now playing */
+  #now-playing-wrap { padding: 20px 20px 0; }
+  .now-playing {
+    display: flex; align-items: center; gap: 14px;
+    background: linear-gradient(135deg, #1ed76022, #7c3aed22);
+    border: 1px solid #ffffff12; border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+  .now-playing img { width: 54px; height: 54px; border-radius: 8px; object-fit: cover; flex-shrink: 0; background: var(--surface2); }
+  .now-playing-info { flex: 1; min-width: 0; }
+  .now-playing-label { font-size: 0.7rem; font-weight: 700; color: var(--accent); letter-spacing: .08em; text-transform: uppercase; display: flex; align-items: center; gap: 6px; }
+  .now-playing-name { font-size: 1rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .now-playing-artist { font-size: 0.82rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+  .eq span { width: 3px; background: var(--accent); border-radius: 1px; animation: eq 1s ease-in-out infinite; }
+  .eq span:nth-child(1) { animation-delay: 0s; }
+  .eq span:nth-child(2) { animation-delay: .2s; }
+  .eq span:nth-child(3) { animation-delay: .4s; }
+  @keyframes eq { 0%,100% { height: 3px; } 50% { height: 12px; } }
+  .now-playing-empty { color: var(--muted); font-size: 0.85rem; font-style: italic; padding: 14px 16px; background: var(--surface); border-radius: var(--radius); border: 1px solid #ffffff0a; }
+
+  /* Mes ajouts */
+  .my-track { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 8px; background: #ffffff06; font-size: 0.85rem; }
+  .my-track img { width: 34px; height: 34px; border-radius: 4px; object-fit: cover; background: var(--surface2); }
+  .my-position { margin-left: auto; font-size: 0.75rem; color: var(--accent); font-weight: 700; white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🎵</div>
+  <h1>Jukebox</h1>
+  <a href="/bar" class="bar-link">🍹 Carte du bar</a>
+</header>
+
+<div id="now-playing-wrap"></div>
+
+<div class="search-wrap">
+  <input id="search-input" type="search" placeholder="Cherche un son..." autocomplete="off" autocorrect="off" spellcheck="false">
+  <span class="search-icon">🔍</span>
+</div>
+
+<div id="results"></div>
+
+<div class="section-title" id="my-tracks-label" style="display:none">Mes ajouts</div>
+<div id="my-tracks-list"></div>
+
+<div class="section-title" id="queue-label">File d'attente</div>
+<div id="queue-list"><span class="empty">Aucun morceau en attente</span></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const socket = io();
+let debounceTimer;
+
+document.getElementById("search-input").addEventListener("input", e => {
+  clearTimeout(debounceTimer);
+  const q = e.target.value.trim();
+  if (!q) { document.getElementById("results").innerHTML = ""; return; }
+  debounceTimer = setTimeout(() => doSearch(q), 400);
+});
+
+async function doSearch(q) {
+  const res = document.getElementById("results");
+  res.innerHTML = '<span class="spinner">Recherche...</span>';
+  const data = await fetch(`/search?q=${encodeURIComponent(q)}`).then(r => r.json());
+  if (!data.length) { res.innerHTML = '<span class="empty">Aucun résultat</span>'; return; }
+  res.innerHTML = data.map(t => `
+    <div class="track" data-uri="${t.uri}" data-name="${escHtml(t.name)}" data-artist="${escHtml(t.artist)}" data-cover="${t.cover}">
+      <img src="${t.cover}" alt="" loading="lazy">
+      <div class="track-info">
+        <div class="track-name">${escHtml(t.name)}</div>
+        <div class="track-artist">${escHtml(t.artist)}</div>
+      </div>
+      <button class="add-btn" aria-label="Ajouter">+</button>
+    </div>`).join("");
+
+  res.querySelectorAll(".track").forEach(el => {
+    el.querySelector(".add-btn").addEventListener("click", async ev => {
+      ev.stopPropagation();
+      const btn = ev.currentTarget;
+      btn.classList.add("loading");
+      btn.textContent = "…";
+      const r = await fetch("/add", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({
+          uri:    el.dataset.uri,
+          name:   el.dataset.name,
+          artist: el.dataset.artist,
+          cover:  el.dataset.cover,
+        })
+      }).then(r => r.json());
+      btn.classList.remove("loading");
+      if (r.ok) {
+        btn.textContent = "✓"; btn.classList.add("done");
+        showToast(`✓ "${el.dataset.name}" ajouté !`);
+        saveMyTrack({
+          uri:      el.dataset.uri,
+          name:     el.dataset.name,
+          artist:   el.dataset.artist,
+          cover:    el.dataset.cover,
+          position: r.position,
+        });
+      } else {
+        btn.textContent = "+";
+        showToast("Erreur : " + (r.error || "réessaie"), true);
+      }
+    });
+  });
+}
+
+let queueTotal = 0;
+
+socket.on("queue_update", tracks => {
+  queueTotal = tracks.length;
+  const el = document.getElementById("queue-list");
+  const label = document.getElementById("queue-label");
+  if (!tracks.length) {
+    el.innerHTML = '<span class="empty">Aucun morceau en attente</span>';
+    label.textContent = "File d'attente";
+  } else {
+    label.textContent = `File d'attente (${tracks.length})`;
+    el.innerHTML = tracks.slice().reverse().map(t => `
+      <div class="q-item">
+        <img src="${t.cover}" alt="">
+        <div style="flex:1;min-width:0">
+          <div class="q-name">${escHtml(t.name)}</div>
+          <div class="q-artist">${escHtml(t.artist)}</div>
+        </div>
+        <span class="q-time">${t.added}</span>
+      </div>`).join("");
+  }
+  renderMyTracks();
+});
+
+// ── Now playing ──────────────────────────────────────────────────────────
+socket.on("now_playing", np => {
+  const wrap = document.getElementById("now-playing-wrap");
+  if (!np) {
+    wrap.innerHTML = '<div class="now-playing-empty">🔇 Rien ne joue en ce moment</div>';
+    return;
+  }
+  wrap.innerHTML = `
+    <div class="now-playing">
+      <img src="${np.cover}" alt="">
+      <div class="now-playing-info">
+        <div class="now-playing-label">
+          ${np.is_playing ? '<span class="eq"><span></span><span></span><span></span></span> En cours' : '⏸ En pause'}
+        </div>
+        <div class="now-playing-name">${escHtml(np.name)}</div>
+        <div class="now-playing-artist">${escHtml(np.artist)}</div>
+      </div>
+    </div>`;
+});
+
+// ── Mes ajouts ───────────────────────────────────────────────────────────
+function getMyTracks() {
+  try { return JSON.parse(localStorage.getItem("pm_my_tracks") || "[]"); }
+  catch { return []; }
+}
+
+function saveMyTrack(track) {
+  const list = getMyTracks();
+  list.push(track);
+  localStorage.setItem("pm_my_tracks", JSON.stringify(list.slice(-30)));
+  renderMyTracks();
+}
+
+function renderMyTracks() {
+  const list = getMyTracks();
+  const label = document.getElementById("my-tracks-label");
+  const el = document.getElementById("my-tracks-list");
+  if (!list.length) {
+    label.style.display = "none";
+    el.innerHTML = "";
+    return;
+  }
+  label.style.display = "block";
+  label.textContent = `Mes ajouts (${list.length})`;
+  el.innerHTML = list.slice().reverse().map(t => `
+    <div class="my-track">
+      <img src="${t.cover}" alt="">
+      <div style="flex:1;min-width:0">
+        <div class="q-name">${escHtml(t.name)}</div>
+        <div class="q-artist">${escHtml(t.artist)}</div>
+      </div>
+      <span class="my-position">#${t.position}${queueTotal ? ` / ${queueTotal}` : ''}</span>
+    </div>`).join("");
+}
+
+renderMyTracks();
+
+function showToast(msg, error=false) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.className = "toast" + (error ? " error" : "");
+  void t.offsetWidth; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 3000);
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+</script>
+</body>
+</html>

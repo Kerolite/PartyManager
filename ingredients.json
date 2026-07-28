@@ -1,0 +1,106 @@
+{
+  "rhum": {
+    "name": "Rhum",
+    "available": true
+  },
+  "vodka": {
+    "name": "Vodka",
+    "available": true
+  },
+  "gin": {
+    "name": "Gin",
+    "available": true
+  },
+  "tequila": {
+    "name": "Tequila",
+    "available": true
+  },
+  "whisky": {
+    "name": "Whisky",
+    "available": true
+  },
+  "jager": {
+    "name": "Jäger",
+    "available": true
+  },
+  "curacao": {
+    "name": "Curaçao",
+    "available": true
+  },
+  "cointreau": {
+    "name": "Cointreau",
+    "available": true
+  },
+  "liqueur_cafe": {
+    "name": "Liqueur de café",
+    "available": true
+  },
+  "baileys": {
+    "name": "Baileys",
+    "available": true
+  },
+  "jus_ananas": {
+    "name": "Jus d'ananas",
+    "available": true
+  },
+  "sirop_de_sucre": {
+    "name": "Sirop de sucre",
+    "available": true
+  },
+  "citron_vert": {
+    "name": "Citron vert",
+    "available": true
+  },
+  "citron_jaune": {
+    "name": "Citron jaune",
+    "available": true
+  },
+  "miel": {
+    "name": "Miel",
+    "available": true
+  },
+  "eau": {
+    "name": "Eau",
+    "available": true
+  },
+  "eau_gazeuse": {
+    "name": "Eau gazeuse",
+    "available": true
+  },
+  "ginger_beer": {
+    "name": "Ginger beer",
+    "available": true
+  },
+  "cola": {
+    "name": "Cola",
+    "available": true
+  },
+  "tonic": {
+    "name": "Tonic",
+    "available": true
+  },
+  "sept_up": {
+    "name": "7-up",
+    "available": true
+  },
+  "sel": {
+    "name": "Sel",
+    "available": true
+  },
+  "oeuf": {
+    "name": "Oeuf",
+    "available": true
+  },
+  "lait": {
+    "name": "Lait",
+    "available": true
+  },
+  "red_bull": {
+    "name": "Red Bull",
+    "available": true
+  },
+  "menthe": {
+    "name": "Menthe",
+    "available": true
+  }
+}

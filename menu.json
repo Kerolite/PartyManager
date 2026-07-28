@@ -1,0 +1,492 @@
+{
+  "settings": {
+    "show_prices": false,
+    "category_order": [
+      "populaire",
+      "sélection du barman",
+      "classique",
+      "fort",
+      "long drink",
+      "shooter",
+      "café",
+      "création du barman"
+    ]
+  },
+  "blue_hawaii": {
+    "name": "Blue hawaii",
+    "price": 0.2,
+    "available": true,
+    "emoji": "🌊",
+    "description": "Rhum, vodka, curaçao, jus d'ananas, sirop de sucre",
+    "tags": [
+      "long drink",
+      "sélection du barman"
+    ],
+    "ingredient_ids": [
+      "rhum",
+      "vodka",
+      "curacao",
+      "jus_ananas",
+      "sirop_de_sucre"
+    ]
+  },
+  "spritz": {
+    "name": "Blue Kamikaze (shooter)",
+    "price": 3,
+    "available": true,
+    "emoji": "🔵",
+    "description": "Vodka, curaçao",
+    "tags": [
+      "shooter",
+      "fort"
+    ],
+    "ingredient_ids": [
+      "vodka",
+      "curacao"
+    ]
+  },
+  "Ma grosse bite": {
+    "name": "Ma grosse bite",
+    "price": 0.0,
+    "available": true,
+    "emoji": "🍆",
+    "description": "Un énorme chibre",
+    "tags": [
+      "fort",
+      "création du barman"
+    ],
+    "ingredient_ids": []
+  },
+  "Bumbo": {
+    "name": "Bumbo",
+    "price": 0,
+    "available": true,
+    "emoji": "🏴‍☠️",
+    "description": "CRS de wish",
+    "tags": [
+      "classique"
+    ],
+    "ingredient_ids": [
+      "rhum",
+      "citron_vert",
+      "sirop_de_sucre"
+    ]
+  },
+  "Caipiroska": {
+    "name": "Caipiroska",
+    "price": 0,
+    "available": true,
+    "emoji": "🇵🇱",
+    "description": "CRS polonais (vodka)",
+    "tags": [
+      "classique"
+    ],
+    "ingredient_ids": [
+      "vodka",
+      "citron_vert",
+      "sirop_de_sucre"
+    ]
+  },
+  "Canchanchara": {
+    "name": "Canchanchara",
+    "price": 0,
+    "available": true,
+    "emoji": "🍯",
+    "description": "Rhum, miel, citron vert, eau",
+    "tags": [
+      "long drink"
+    ],
+    "ingredient_ids": [
+      "rhum",
+      "miel",
+      "citron_vert",
+      "eau"
+    ]
+  },
+  "Caipirinha": {
+    "name": "Caïpirinha",
+    "price": 0,
+    "available": true,
+    "emoji": "🌿",
+    "description": "CRS normal 🗣️",
+    "tags": [
+      "classique"
+    ],
+    "ingredient_ids": [
+      "rhum",
+      "citron_vert",
+      "sirop_de_sucre"
+    ]
+  },
+  "Rickey": {
+    "name": "Rickey",
+    "price": 0,
+    "available": true,
+    "emoji": "💧",
+    "description": "CRS à l'eau gazeuse",
+    "tags": [
+      "long drink"
+    ],
+    "ingredient_ids": [
+      "rhum",
+      "citron_vert",
+      "sirop_de_sucre",
+      "eau_gazeuse"
+    ]
+  },
+  "Cuba_libre": {
+    "name": "Cuba Libre 🇨🇺",
+    "price": 0,
+    "available": true,
+    "emoji": "🥤",
+    "description": "Rhum, cola, citron",
+    "tags": [
+      "long drink",
+      "classique"
+    ],
+    "ingredient_ids": [
+      "rhum",
+      "cola",
+      "citron_vert"
+    ]
+  },
+  "Daiquiri": {
+    "name": "Daiquiri",
+    "price": 0,
+    "available": true,
+    "emoji": "🍈",
+    "description": "CRS au sirop de sucre",
+    "tags": [
+      "classique"
+    ],
+    "ingredient_ids": [
+      "rhum",
+      "citron_vert",
+      "sirop_de_sucre"
+    ]
+  },
+  "Gimlet": {
+    "name": "Gimlet",
+    "price": 0,
+    "available": true,
+    "emoji": "🍸",
+    "description": "CRS au gin",
+    "tags": [
+      "classique"
+    ],
+    "ingredient_ids": [
+      "gin",
+      "citron_vert",
+      "sirop_de_sucre"
+    ]
+  },
+  "Gin_fizz": {
+    "name": "Gin Fizz",
+    "price": 0,
+    "available": true,
+    "emoji": "✨",
+    "description": "Gin, citron JAUNE, sirop de sucre, eau gazeuse",
+    "tags": [
+      "long drink"
+    ],
+    "ingredient_ids": [
+      "gin",
+      "citron_jaune",
+      "sirop_de_sucre",
+      "eau_gazeuse"
+    ]
+  },
+  "Gin_sour": {
+    "name": "Gin Sour",
+    "price": 0,
+    "available": true,
+    "emoji": "🍋",
+    "description": "Gin, citron jaune, sirop de sucre, oeuf (au choix)",
+    "tags": [
+      "classique"
+    ],
+    "ingredient_ids": [
+      "gin",
+      "citron_jaune",
+      "sirop_de_sucre",
+      "oeuf"
+    ]
+  },
+  "Gin_tonic": {
+    "name": "Gin Tonic",
+    "price": 0,
+    "available": true,
+    "emoji": "🫧",
+    "description": "Gin, tonic (no shit Sherlock)",
+    "tags": [
+      "long drink",
+      "classique"
+    ],
+    "ingredient_ids": [
+      "gin",
+      "tonic"
+    ]
+  },
+  "Highball": {
+    "name": "Highball",
+    "price": 0,
+    "available": true,
+    "emoji": "🥃",
+    "description": "Jack Da, eau gazeuse ou ginger beer",
+    "tags": [
+      "long drink"
+    ],
+    "ingredient_ids": [
+      "whisky",
+      "eau_gazeuse",
+      "ginger_beer"
+    ]
+  },
+  "Horny_bull": {
+    "name": "Horny Bull (shooter)",
+    "price": 0,
+    "available": true,
+    "emoji": "🐂",
+    "description": "Tequila, rhum, vodka",
+    "tags": [
+      "shooter",
+      "fort"
+    ],
+    "ingredient_ids": [
+      "tequila",
+      "rhum",
+      "vodka"
+    ]
+  },
+  "Hot_toddy": {
+    "name": "Hot Toddy",
+    "price": 0,
+    "available": true,
+    "emoji": "☕",
+    "description": "Whisky, miel, citron jaune, eau (avec modération)",
+    "tags": [
+      "long drink"
+    ],
+    "ingredient_ids": [
+      "whisky",
+      "miel",
+      "citron_jaune",
+      "eau"
+    ]
+  },
+  "Jack_and_coke": {
+    "name": "Jack and Coke",
+    "price": 0,
+    "available": true,
+    "emoji": "🤠",
+    "description": "Jack Da, cola",
+    "tags": [
+      "long drink",
+      "classique"
+    ],
+    "ingredient_ids": [
+      "whisky",
+      "cola"
+    ]
+  },
+  "Jagerbomb": {
+    "name": "JÄGERBOMB",
+    "price": 0.0,
+    "available": true,
+    "emoji": "💣",
+    "description": "Jäger, red bull",
+    "tags": [
+      "shooter",
+      "fort",
+      "sélection du barman"
+    ],
+    "ingredient_ids": [
+      "jager",
+      "red_bull"
+    ]
+  },
+  "Kamikaze": {
+    "name": "Kamikaze",
+    "price": 0,
+    "available": true,
+    "emoji": "✈️",
+    "description": "Vodka, cointreau, ciron vert",
+    "tags": [
+      "classique"
+    ],
+    "ingredient_ids": [
+      "vodka",
+      "cointreau",
+      "citron_vert"
+    ]
+  },
+  "Lemon_drop": {
+    "name": "Lemon Drop",
+    "price": 0,
+    "available": true,
+    "emoji": "🍋",
+    "description": "Vodka, citron jaune, sirop de sucre",
+    "tags": [
+      "classique"
+    ],
+    "ingredient_ids": [
+      "vodka",
+      "citron_jaune",
+      "sirop_de_sucre"
+    ]
+  },
+  "Long_island": {
+    "name": "Long Island",
+    "price": 0.0,
+    "available": true,
+    "emoji": "☠️",
+    "description": "Vodka, tequila, rhum, gin, cointreau, citron jaune, sirop de sucre, cola",
+    "tags": [
+      "fort",
+      "long drink",
+      "sélection du barman"
+    ],
+    "ingredient_ids": [
+      "vodka",
+      "tequila",
+      "rhum",
+      "gin",
+      "cointreau",
+      "citron_jaune",
+      "sirop_de_sucre",
+      "cola"
+    ]
+  },
+  "Margarita": {
+    "name": "Margarita",
+    "price": 0,
+    "available": true,
+    "emoji": "🧂",
+    "description": "Tequila, cointreau, citron vert, sel",
+    "tags": [
+      "classique"
+    ],
+    "ingredient_ids": [
+      "tequila",
+      "cointreau",
+      "citron_vert",
+      "sel"
+    ]
+  },
+  "Martini_citron": {
+    "name": "Martini Citron Drop",
+    "price": 0,
+    "available": true,
+    "emoji": "🍸",
+    "description": "Vodka citron, cointreau, citron jaune",
+    "tags": [
+      "classique"
+    ],
+    "ingredient_ids": [
+      "vodka",
+      "cointreau",
+      "citron_jaune"
+    ]
+  },
+  "Mojito": {
+    "name": "Mojito",
+    "price": 0,
+    "available": true,
+    "emoji": "🌱",
+    "description": "Rhum blanc, citron vert, menthe, sucre, eau gazeuse",
+    "tags": [
+      "long drink",
+      "classique"
+    ],
+    "ingredient_ids": [
+      "rhum",
+      "citron_vert",
+      "menthe",
+      "sirop_de_sucre",
+      "eau_gazeuse"
+    ]
+  },
+  "AMF": {
+    "name": "AMF",
+    "price": 0,
+    "available": true,
+    "emoji": "🚑",
+    "description": "Vodka, rhum, tequila, gin, curaçao, citron jaune, sirop de sucre, 7-up",
+    "tags": [
+      "fort",
+      "long drink"
+    ],
+    "ingredient_ids": [
+      "vodka",
+      "rhum",
+      "tequila",
+      "gin",
+      "curacao",
+      "citron_jaune",
+      "sirop_de_sucre",
+      "sept_up"
+    ]
+  },
+  "Baby_guiness": {
+    "name": "Baby Guinness (shooter)",
+    "price": 0,
+    "available": true,
+    "emoji": "🍺",
+    "description": "Liqueur de café, bailys",
+    "tags": [
+      "shooter",
+      "café"
+    ],
+    "ingredient_ids": [
+      "liqueur_cafe",
+      "baileys"
+    ]
+  },
+  "Black_russian": {
+    "name": "Black Russian",
+    "price": 0,
+    "available": true,
+    "emoji": "⚫",
+    "description": "Vodka, liqueur de café",
+    "tags": [
+      "café"
+    ],
+    "ingredient_ids": [
+      "vodka",
+      "liqueur_cafe"
+    ]
+  },
+  "Colorado_bulldog": {
+    "name": "Colorado Bulldog",
+    "price": 0,
+    "available": true,
+    "emoji": "🐶",
+    "description": "Vodka, liqueur de café, lait, cola",
+    "tags": [
+      "café",
+      "long drink"
+    ],
+    "ingredient_ids": [
+      "vodka",
+      "liqueur_cafe",
+      "lait",
+      "cola"
+    ]
+  },
+  "Mind_eraser": {
+    "name": "Mind Eraser",
+    "price": 0,
+    "available": true,
+    "emoji": "🧠",
+    "description": "Vodka, liqueur de café, tonic",
+    "tags": [
+      "café",
+      "long drink"
+    ],
+    "ingredient_ids": [
+      "vodka",
+      "liqueur_cafe",
+      "tonic"
+    ]
+  }
+}

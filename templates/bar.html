@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🍹 Bar</title>
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0d0d0f;
+    --surface: #18181c;
+    --surface2: #222228;
+    --accent: #f59e0b;
+    --text: #f0f0f0;
+    --muted: #888;
+    --radius: 14px;
+  }
+  body { background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; min-height: 100vh; }
+
+  header { padding: 24px 20px 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #ffffff0f; }
+  header h1 { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.02em; }
+  .logo { width: 36px; height: 36px; background: var(--accent); border-radius: 50%; display: grid; place-items: center; font-size: 1.1rem; flex-shrink: 0; }
+  .jukebox-link { margin-left: auto; color: var(--muted); text-decoration: none; font-size: 0.85rem; border: 1px solid #ffffff15; padding: 6px 12px; border-radius: 20px; white-space: nowrap; }
+  .jukebox-link:hover { border-color: var(--accent); color: var(--accent); }
+
+  .pseudo-wrap { padding: 16px 20px 0; }
+  .pseudo-wrap label { font-size: 0.8rem; color: var(--muted); display: block; margin-bottom: 6px; }
+  #pseudo-input {
+    padding: 10px 14px; background: var(--surface); border: 1px solid #ffffff15;
+    border-radius: 8px; color: var(--text); font-size: 0.95rem; outline: none;
+    transition: border-color .2s; width: 100%; max-width: 280px;
+  }
+  #pseudo-input:focus { border-color: var(--accent); }
+
+  .menu-grid { padding: 0 20px 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .category-title { padding: 0 20px; font-size: 0.75rem; font-weight: 700; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; margin: 22px 0 10px; }
+  .category-title:first-child { margin-top: 20px; }
+  .category-title.out { color: #e74c3c; }
+
+  .item {
+    background: var(--surface); border-radius: var(--radius);
+    padding: 16px 14px; border: 1px solid transparent;
+    transition: border-color .15s, background .15s;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .item.available { cursor: pointer; }
+  .item.available:hover { border-color: var(--accent); background: var(--surface2); }
+  .item.unavailable { opacity: .45; }
+
+  .item-emoji { font-size: 2rem; line-height: 1; }
+  .item-name { font-size: 0.95rem; font-weight: 600; }
+  .item-desc { font-size: 0.75rem; color: var(--muted); flex: 1; }
+  .item-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
+  .item-price { font-size: 0.9rem; font-weight: 700; color: var(--accent); }
+  .item-status { font-size: 0.7rem; color: #e74c3c; font-weight: 600; }
+  .item-proposed { font-size: 0.68rem; color: var(--accent); }
+  .order-btn {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--accent); border: none; cursor: pointer;
+    display: grid; place-items: center; font-size: 1.1rem; font-weight: 700;
+    color: #000; transition: transform .15s, background .15s; flex-shrink: 0;
+  }
+  .order-btn:hover { transform: scale(1.15); }
+  .item.unavailable .order-btn { display: none; }
+
+  .modal-overlay {
+    position: fixed; inset: 0; background: #000000cc;
+    display: grid; place-items: center; z-index: 50; padding: 20px;
+    opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  .modal-overlay.show { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--surface); border-radius: 20px; padding: 28px 24px;
+    max-width: 320px; width: 100%; border: 1px solid #ffffff15;
+    transform: scale(.92); transition: transform .2s;
+    max-height: calc(100vh - 40px); overflow-y: auto;
+  }
+  .modal-overlay.show .modal { transform: scale(1); }
+  .modal h2 { font-size: 1.3rem; margin-bottom: 6px; }
+  .modal p { color: var(--muted); font-size: 0.9rem; margin-bottom: 20px; }
+  .modal-btns { display: flex; gap: 10px; }
+  .btn-cancel { flex: 1; padding: 12px; background: var(--surface2); border: 1px solid #ffffff15; border-radius: 10px; color: var(--text); font-size: 0.95rem; cursor: pointer; }
+  .btn-confirm { flex: 1; padding: 12px; background: var(--accent); border: none; border-radius: 10px; color: #000; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
+
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--accent); color: #000; padding: 12px 20px; border-radius: 24px; font-weight: 600; font-size: 0.9rem; transition: transform .3s cubic-bezier(.34,1.56,.64,1); white-space: nowrap; z-index: 99; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.error { background: #e74c3c; color: #fff; }
+
+  /* Propose your own */
+  .propose-wrap { padding: 8px 20px 28px; }
+  .propose-card {
+    border: 1px dashed #ffffff2a; border-radius: var(--radius);
+    padding: 16px; text-align: center; cursor: pointer;
+    transition: border-color .15s, background .15s;
+    color: var(--muted);
+  }
+  .propose-card:hover { border-color: var(--accent); background: var(--surface); color: var(--text); }
+  .propose-card strong { color: var(--text); display: block; font-size: 0.95rem; margin-bottom: 3px; }
+  .propose-card span { font-size: 0.78rem; }
+
+  .field { margin-bottom: 14px; text-align: left; }
+  .field label { font-size: 0.78rem; color: var(--muted); display: block; margin-bottom: 5px; }
+  .field input, .field textarea {
+    width: 100%; padding: 10px 12px; background: var(--surface2); border: 1px solid #ffffff15;
+    border-radius: 8px; color: var(--text); font-size: 0.92rem; outline: none; font-family: inherit;
+    transition: border-color .2s;
+  }
+  .field input:focus, .field textarea:focus { border-color: var(--accent); }
+  .field textarea { resize: vertical; min-height: 50px; }
+  .field-row { display: flex; gap: 10px; }
+  .field-row .field { flex: 1; }
+
+  .ing-picker { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ing-pill {
+    padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600;
+    border: 1px solid #ffffff20; background: var(--surface2); color: var(--muted); cursor: pointer;
+    transition: border-color .15s, background .15s, color .15s;
+  }
+  .ing-pill:hover { border-color: var(--accent); }
+  .ing-pill.selected { background: #f59e0b22; color: var(--accent); border-color: #f59e0b60; }
+  .ing-pill.out::after { content: " ⚠"; }
+  .field-hint { font-size: 0.72rem; color: var(--muted); margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🍹</div>
+  <h1>Carte du bar</h1>
+  <a href="/" class="jukebox-link">🎵 Jukebox</a>
+</header>
+
+<div class="pseudo-wrap">
+  <label for="pseudo-input">Ton prénom (obligatoire)</label>
+  <input id="pseudo-input" type="text" maxlength="20" placeholder="Ex: Marie" autocomplete="given-name">
+</div>
+
+<div id="menu-sections">
+  <div style="color:#888;padding:20px">Chargement...</div>
+</div>
+
+<div class="propose-wrap">
+  <div class="propose-card" id="propose-card">
+    <strong>🧪 Propose le tien</strong>
+    <span>Laisse parler ton imagination (pas trop quand même) 🗣️🗣️🗣️</span>
+  </div>
+</div>
+
+<div class="modal-overlay" id="propose-modal">
+  <div class="modal">
+    <h2>Ta création</h2>
+    <p>Donne-lui un nom, une formule, et lâche-la dans la nature.</p>
+    <div class="field-row">
+      <div class="field" style="flex:0 0 70px">
+        <label for="p-emoji">Emoji</label>
+        <input id="p-emoji" type="text" maxlength="4" placeholder="🧪">
+      </div>
+      <div class="field" style="flex:1">
+        <label for="p-name">Nom</label>
+        <input id="p-name" type="text" maxlength="40" placeholder="Ex: Le marais de Shrek">
+      </div>
+    </div>
+    <div class="field">
+      <label>Ingrédients</label>
+      <div class="ing-picker" id="p-ing-picker"></div>
+      <div class="field-hint">Aucun ingrédient sélectionné => toujours disponible.</div>
+    </div>
+    <div class="field">
+      <label for="p-desc">Indications spéciales (optionnel)</label>
+      <textarea id="p-desc" maxlength="150" placeholder="L'histoire, l'inspiration... ou un ingrédient supplémentaire ?"></textarea>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancel" id="propose-cancel">Annuler</button>
+      <button class="btn-confirm" id="propose-confirm">Lancer 🧪</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div id="modal-emoji" style="font-size:2.5rem;margin-bottom:8px"></div>
+    <h2 id="modal-name"></h2>
+    <p id="modal-desc"></p>
+    <label for="modal-comment" style="font-size:0.8rem;color:var(--muted);display:block;margin-bottom:6px">Un mot pour le bar ? (optionnel)</label>
+    <textarea id="modal-comment" maxlength="100" placeholder="Ex: virgin, sans glaçons..." style="width:100%;padding:10px 12px;background:var(--surface2);border:1px solid #ffffff15;border-radius:8px;color:var(--text);font-size:0.9rem;font-family:inherit;resize:vertical;min-height:44px;outline:none;margin-bottom:20px"></textarea>
+    <div class="modal-btns">
+      <button class="btn-cancel" id="modal-cancel">Annuler</button>
+      <button class="btn-confirm" id="modal-confirm">Commander 🙌</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const socket = io();
+let menu = {};
+let ingredients = {};
+let trendingIds = [];
+let pendingOrder = null;
+let proposeIngredientIds = [];
+
+const TAG_ICONS = {
+  "populaire":              "🔥",
+  "sélection du barman":    "⭐",
+  "création du barman":     "🎨",
+};
+
+socket.on("menu_update", data => { menu = data; renderMenu(); });
+socket.on("ingredients_update", data => {
+  ingredients = data;
+  if (document.getElementById("propose-modal").classList.contains("show")) renderProposeIngredientPicker();
+});
+socket.on("trending_update", data => { trendingIds = data; renderMenu(); });
+
+fetch("/api/menu").then(r => r.json()).then(data => { menu = data; renderMenu(); });
+fetch("/api/ingredients").then(r => r.json()).then(data => { ingredients = data; });
+fetch("/api/trending").then(r => r.json()).then(data => { trendingIds = data; renderMenu(); });
+
+function renderCard(id, item, showPrices) {
+  return `
+    <div class="item ${item.available ? 'available' : 'unavailable'}" data-id="${id}">
+      <div class="item-emoji">${item.emoji}</div>
+      <div class="item-name">${escHtml(item.name)}</div>
+      ${item.description ? `<div class="item-desc">${escHtml(item.description)}</div>` : '<div class="item-desc"></div>'}
+      ${item.user_created ? `<div class="item-proposed">🧪 par ${escHtml(item.proposed_by || 'quelqu\'un')}</div>` : ''}
+      <div class="item-footer">
+        ${showPrices
+          ? `<span class="item-price">${item.price}€</span>`
+          : `<span></span>`
+        }
+        ${item.available
+          ? `<button class="order-btn" data-id="${id}" aria-label="Commander">+</button>`
+          : `<span class="item-status">Épuisé</span>`}
+      </div>
+    </div>`;
+}
+
+function capitalize(s) {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+function categoryLabel(tag) {
+  const icon = TAG_ICONS[tag];
+  return (icon ? icon + " " : "") + escHtml(capitalize(tag));
+}
+
+function renderMenu() {
+  const container = document.getElementById("menu-sections");
+  const showPrices = menu.settings?.show_prices ?? true;
+  const categoryOrder = menu.settings?.category_order || [];
+  const entries = Object.entries(menu).filter(([id]) => id !== "settings");
+
+  if (!entries.length) {
+    container.innerHTML = '<div style="color:#888;padding:20px">Aucun cocktail</div>';
+    return;
+  }
+
+  const available = entries.filter(([, item]) => item.available);
+  const unavailable = entries.filter(([, item]) => !item.available);
+
+  const userCreated = available.filter(([, item]) => item.user_created);
+  const availableNormal = available.filter(([, item]) => !item.user_created);
+
+  const groups = {};
+  availableNormal.forEach(([id, item]) => {
+    const tags = new Set(item.tags || []);
+    if (trendingIds.includes(id)) tags.add("populaire");
+    if (!tags.size) tags.add("autres");
+    tags.forEach(tag => {
+      (groups[tag] = groups[tag] || []).push([id, item]);
+    });
+  });
+
+  const tagNames = Object.keys(groups).filter(t => t !== "autres").sort((a, b) => {
+    const ia = categoryOrder.indexOf(a);
+    const ib = categoryOrder.indexOf(b);
+    if (ia !== -1 || ib !== -1) {
+      if (ia === -1) return 1;
+      if (ib === -1) return -1;
+      return ia - ib;
+    }
+    return a.localeCompare(b, "fr");
+  });
+  if (groups["autres"]) tagNames.push("autres");
+
+  let html = "";
+  tagNames.forEach(tag => {
+    html += `<div class="category-title">${categoryLabel(tag)}</div>`;
+    html += `<div class="menu-grid">${groups[tag].map(([id, item]) => renderCard(id, item, showPrices)).join("")}</div>`;
+  });
+
+  if (userCreated.length) {
+    html += `<div class="category-title">🧪 Alchimie de comptoir</div>`;
+    html += `<div class="menu-grid">${userCreated.map(([id, item]) => renderCard(id, item, showPrices)).join("")}</div>`;
+  }
+
+  if (unavailable.length) {
+    html += `<div class="category-title out">Épuisé</div>`;
+    html += `<div class="menu-grid">${unavailable.map(([id, item]) => renderCard(id, item, showPrices)).join("")}</div>`;
+  }
+
+  container.innerHTML = html;
+
+  container.querySelectorAll(".order-btn").forEach(btn => {
+    btn.addEventListener("click", e => {
+      e.stopPropagation();
+      const id = btn.dataset.id;
+      const item = menu[id];
+      if (!item) return;
+      pendingOrder = id;
+      document.getElementById("modal-emoji").textContent = item.emoji;
+      const showPrices = menu.settings?.show_prices ?? true;
+
+      document.getElementById("modal-name").textContent =
+        showPrices
+          ? item.name + " — " + item.price + "€"
+          : item.name;
+      document.getElementById("modal-desc").textContent = item.description;
+      document.getElementById("modal-comment").value = "";
+      document.getElementById("modal").classList.add("show");
+    });
+  });
+}
+
+document.getElementById("modal-cancel").onclick = () => {
+  document.getElementById("modal").classList.remove("show");
+  pendingOrder = null;
+};
+document.getElementById("modal").addEventListener("click", e => {
+  if (e.target === document.getElementById("modal")) {
+    document.getElementById("modal").classList.remove("show");
+    pendingOrder = null;
+  }
+});
+
+document.getElementById("modal-confirm").onclick = async () => {
+  if (!pendingOrder) return;
+  const pseudo = document.getElementById("pseudo-input").value.trim();
+  if (!pseudo) {
+    document.getElementById("modal").classList.remove("show");
+    showToast("Indique ton prénom en haut de page d'abord", true);
+    document.getElementById("pseudo-input").focus();
+    pendingOrder = null;
+    return;
+  }
+  const comment = document.getElementById("modal-comment").value.trim();
+  const r = await fetch("/order", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({ id: pendingOrder, pseudo, comment })
+  }).then(r => r.json());
+  document.getElementById("modal").classList.remove("show");
+  if (r.ok) {
+    showToast("✓ Commande envoyée !");
+  } else {
+    showToast(r.error || "Erreur, réessaie", true);
+  }
+  pendingOrder = null;
+};
+
+// ── Proposer un cocktail ────────────────────────────────────────────────
+function renderProposeIngredientPicker() {
+  const picker = document.getElementById("p-ing-picker");
+  const entries = Object.entries(ingredients).sort((a, b) => a[1].name.localeCompare(b[1].name, "fr"));
+
+  if (!entries.length) {
+    picker.innerHTML = `<span class="field-hint">Aucun ingrédient dispo pour composer — demande à l'admin d'en ajouter</span>`;
+    return;
+  }
+  picker.innerHTML = entries.map(([id, ing]) => `
+    <button type="button" class="ing-pill ${proposeIngredientIds.includes(id) ? 'selected' : ''} ${ing.available ? '' : 'out'}" data-id="${id}">${escHtml(ing.name)}</button>
+  `).join("");
+  picker.querySelectorAll(".ing-pill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.id;
+      const i = proposeIngredientIds.indexOf(id);
+      if (i === -1) proposeIngredientIds.push(id); else proposeIngredientIds.splice(i, 1);
+      renderProposeIngredientPicker();
+    });
+  });
+}
+
+document.getElementById("propose-card").addEventListener("click", () => {
+  document.getElementById("p-emoji").value = "";
+  document.getElementById("p-name").value = "";
+  document.getElementById("p-desc").value = "";
+  proposeIngredientIds = [];
+  renderProposeIngredientPicker();
+  document.getElementById("propose-modal").classList.add("show");
+});
+
+document.getElementById("propose-cancel").onclick = () => {
+  document.getElementById("propose-modal").classList.remove("show");
+};
+document.getElementById("propose-modal").addEventListener("click", e => {
+  if (e.target === document.getElementById("propose-modal")) {
+    document.getElementById("propose-modal").classList.remove("show");
+  }
+});
+
+document.getElementById("propose-confirm").onclick = async () => {
+  const pseudo = document.getElementById("pseudo-input").value.trim();
+  if (!pseudo) {
+    document.getElementById("propose-modal").classList.remove("show");
+    showToast("Indique ton prénom en haut de page d'abord", true);
+    document.getElementById("pseudo-input").focus();
+    return;
+  }
+  const name = document.getElementById("p-name").value.trim();
+  if (!name) {
+    showToast("Il lui faut un nom", true);
+    return;
+  }
+  const r = await fetch("/api/menu/propose", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({
+      name,
+      emoji: document.getElementById("p-emoji").value.trim(),
+      description: document.getElementById("p-desc").value.trim(),
+      ingredient_ids: proposeIngredientIds,
+      pseudo,
+    })
+  }).then(r => r.json());
+  if (r.ok) {
+    document.getElementById("propose-modal").classList.remove("show");
+    showToast(`✓ "${name}" est sur la carte !`);
+  } else {
+    showToast(r.error || "Erreur, réessaie", true);
+  }
+};
+
+function showToast(msg, error=false) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.className = "toast" + (error ? " error" : "");
+  void t.offsetWidth; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 3500);
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+</script>
+</body>
+</html>

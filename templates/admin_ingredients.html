@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🧪 Gestion des ingrédients</title>
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0d0d0f;
+    --surface: #18181c;
+    --surface2: #222228;
+    --accent: #f59e0b;
+    --green: #1ed760;
+    --red: #e74c3c;
+    --text: #f0f0f0;
+    --muted: #888;
+    --radius: 14px;
+  }
+  body { background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; min-height: 100vh; }
+
+  header {
+    padding: 20px 24px 16px;
+    display: flex; align-items: center; gap: 12px;
+    border-bottom: 1px solid #ffffff0f;
+    position: sticky; top: 0; background: var(--bg); z-index: 10;
+  }
+  .logo { width: 36px; height: 36px; background: var(--accent); border-radius: 50%; display: grid; place-items: center; font-size: 1.1rem; flex-shrink: 0; }
+  header h1 { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.02em; }
+  .header-links { margin-left: auto; display: flex; gap: 8px; }
+  .pill-link { color: var(--muted); text-decoration: none; font-size: 0.82rem; border: 1px solid #ffffff15; padding: 6px 12px; border-radius: 20px; white-space: nowrap; transition: border-color .2s, color .2s; }
+  .pill-link:hover { border-color: var(--accent); color: var(--accent); }
+
+  .page { padding: 24px; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+
+  .toolbar { display: flex; align-items: center; justify-content: space-between; }
+  .toolbar-title { font-size: 0.8rem; font-weight: 600; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+  .btn-add { padding: 9px 16px; background: var(--accent); border: none; border-radius: 10px; color: #000; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+  .btn-add:hover { background: #ffb52e; }
+
+  .hint { font-size: 0.8rem; color: var(--muted); line-height: 1.5; }
+
+  #ingredient-list { display: flex; flex-direction: column; gap: 8px; }
+  .item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px; background: var(--surface); border-radius: var(--radius);
+    border: 1px solid #ffffff0a;
+  }
+  .item.off { opacity: .55; }
+  .item-name { flex: 1; font-size: 0.92rem; font-weight: 600; min-width: 0; }
+
+  .switch { position: relative; width: 44px; height: 26px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch-track {
+    position: absolute; inset: 0; background: #ffffff20; border-radius: 999px;
+    cursor: pointer; transition: background .2s;
+  }
+  .switch-track::before {
+    content: ""; position: absolute; width: 20px; height: 20px; left: 3px; top: 3px;
+    background: #fff; border-radius: 50%; transition: transform .2s;
+  }
+  .switch input:checked + .switch-track { background: var(--green); }
+  .switch input:checked + .switch-track::before { transform: translateX(18px); }
+
+  .icon-btn {
+    width: 32px; height: 32px; border-radius: 8px; border: 1px solid #ffffff12;
+    background: var(--surface2); color: var(--muted); cursor: pointer; font-size: 0.95rem;
+    display: grid; place-items: center; transition: border-color .15s, color .15s; flex-shrink: 0;
+  }
+  .icon-btn.danger:hover { border-color: var(--red); color: var(--red); }
+
+  .empty { color: var(--muted); font-size: 0.9rem; font-style: italic; padding: 32px 0; text-align: center; }
+
+  .modal-overlay {
+    position: fixed; inset: 0; background: #000000cc;
+    display: grid; place-items: center; z-index: 50; padding: 20px;
+    opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  .modal-overlay.show { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--surface); border-radius: 20px; padding: 28px 24px;
+    max-width: 340px; width: 100%; border: 1px solid #ffffff15;
+    transform: scale(.92); transition: transform .2s;
+    display: flex; flex-direction: column; gap: 14px;
+    max-height: calc(100vh - 40px); overflow-y: auto;
+  }
+  .modal-overlay.show .modal { transform: scale(1); }
+  .modal h2 { font-size: 1.2rem; margin-bottom: 4px; }
+  .field label { font-size: 0.78rem; color: var(--muted); display: block; margin-bottom: 5px; }
+  .field input {
+    width: 100%; padding: 10px 12px; background: var(--surface2); border: 1px solid #ffffff15;
+    border-radius: 8px; color: var(--text); font-size: 0.92rem; outline: none; font-family: inherit;
+    transition: border-color .2s;
+  }
+  .field input:focus { border-color: var(--accent); }
+
+  .modal-btns { display: flex; gap: 10px; margin-top: 4px; }
+  .btn-cancel { flex: 1; padding: 12px; background: var(--surface2); border: 1px solid #ffffff15; border-radius: 10px; color: var(--text); font-size: 0.95rem; cursor: pointer; }
+  .btn-confirm { flex: 1; padding: 12px; background: var(--accent); border: none; border-radius: 10px; color: #000; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
+
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--accent); color: #000; padding: 12px 20px; border-radius: 24px; font-weight: 600; font-size: 0.9rem; transition: transform .3s cubic-bezier(.34,1.56,.64,1); white-space: nowrap; z-index: 99; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.error { background: #e74c3c; color: #fff; }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-thumb { background: #ffffff20; border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🧪</div>
+  <h1>Gestion des ingrédients</h1>
+  <div class="header-links">
+    <a href="/admin/cocktails" class="pill-link">🍸 Cocktails</a>
+    <a href="/admin" class="pill-link">⚡ Commandes</a>
+  </div>
+</header>
+
+<div class="page">
+
+  <p class="hint">Un cocktail devient indisponible dès qu'un de ses ingrédients est en rupture. Bascule rapide sur <a href="/admin" style="color:var(--accent)">/admin → Disponibilité</a>, gestion complète ici.</p>
+
+  <div class="toolbar">
+    <span class="toolbar-title" id="count-label">Ingrédients</span>
+    <button class="btn-add" id="add-btn">+ Nouvel ingrédient</button>
+  </div>
+
+  <div id="ingredient-list">
+    <span class="empty">Chargement...</span>
+  </div>
+
+</div>
+
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h2>Nouvel ingrédient</h2>
+    <div class="field">
+      <label for="f-name">Nom</label>
+      <input id="f-name" type="text" maxlength="30" placeholder="Ex: Rhum">
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancel" id="modal-cancel">Annuler</button>
+      <button class="btn-confirm" id="modal-confirm">Créer</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const socket = io();
+let ingredients = {};
+
+socket.on("ingredients_update", data => { ingredients = data; renderList(); });
+fetch("/api/ingredients").then(r => r.json()).then(data => { ingredients = data; renderList(); });
+
+function renderList() {
+  const list = document.getElementById("ingredient-list");
+  const entries = Object.entries(ingredients).sort((a, b) => a[1].name.localeCompare(b[1].name, "fr"));
+  document.getElementById("count-label").textContent = `Ingrédients (${entries.length})`;
+
+  if (!entries.length) {
+    list.innerHTML = '<span class="empty">Aucun ingrédient pour l\'instant</span>';
+    return;
+  }
+
+  list.innerHTML = entries.map(([id, ing]) => `
+    <div class="item ${ing.available ? '' : 'off'}" data-id="${id}">
+      <div class="item-name">${escHtml(ing.name)}</div>
+      <label class="switch">
+        <input type="checkbox" ${ing.available ? 'checked' : ''} data-action="toggle" data-id="${id}">
+        <span class="switch-track"></span>
+      </label>
+      <button class="icon-btn danger" data-action="delete" data-id="${id}" aria-label="Supprimer">🗑️</button>
+    </div>`).join("");
+
+  list.querySelectorAll('[data-action="toggle"]').forEach(input => {
+    input.addEventListener("change", () => {
+      const id = input.dataset.id;
+      input.closest(".item").classList.toggle("off", !input.checked);
+      fetch("/api/admin/ingredients", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, available: input.checked }),
+      });
+    });
+  });
+
+  list.querySelectorAll('[data-action="delete"]').forEach(btn => {
+    btn.addEventListener("click", () => deleteIngredient(btn.dataset.id));
+  });
+}
+
+document.getElementById("add-btn").addEventListener("click", () => {
+  document.getElementById("f-name").value = "";
+  document.getElementById("modal").classList.add("show");
+  document.getElementById("f-name").focus();
+});
+
+function closeModal() {
+  document.getElementById("modal").classList.remove("show");
+}
+document.getElementById("modal-cancel").onclick = closeModal;
+document.getElementById("modal").addEventListener("click", e => {
+  if (e.target === document.getElementById("modal")) closeModal();
+});
+
+document.getElementById("modal-confirm").onclick = async () => {
+  const name = document.getElementById("f-name").value.trim();
+  if (!name) { showToast("Le nom est requis", true); return; }
+  const r = await fetch("/api/admin/ingredients/create", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name }),
+  }).then(r => r.json());
+  if (r.ok) {
+    showToast("✓ Ingrédient créé");
+    closeModal();
+  } else {
+    showToast(r.error || "Erreur, réessaie", true);
+  }
+};
+
+async function deleteIngredient(id) {
+  const ing = ingredients[id];
+  if (!ing) return;
+  if (!confirm(`Supprimer "${ing.name}" ? Les cocktails qui l'utilisent seront mis à jour.`)) return;
+  const r = await fetch("/api/admin/ingredients/delete", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id }),
+  }).then(r => r.json());
+  if (r.ok) {
+    showToast("✓ Ingrédient supprimé");
+  } else {
+    showToast("Erreur, réessaie", true);
+  }
+}
+
+function showToast(msg, error = false) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.className = "toast" + (error ? " error" : "");
+  void t.offsetWidth;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 3000);
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+</script>
+</body>
+</html>
