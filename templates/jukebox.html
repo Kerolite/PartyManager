@@ -113,7 +113,9 @@
   /* Mes ajouts */
   .my-track { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 8px; background: #ffffff06; font-size: 0.85rem; }
   .my-track img { width: 34px; height: 34px; border-radius: 4px; object-fit: cover; background: var(--surface2); }
+  .my-track.played { opacity: .5; }
   .my-position { margin-left: auto; font-size: 0.75rem; color: var(--accent); font-weight: 700; white-space: nowrap; }
+  .my-track.played .my-position { color: var(--muted); }
 </style>
 </head>
 <body>
@@ -203,9 +205,11 @@ async function doSearch(q) {
 }
 
 let queueTotal = 0;
+let currentQueue = [];
 
 socket.on("queue_update", tracks => {
   queueTotal = tracks.length;
+  currentQueue = tracks;
   const el = document.getElementById("queue-list");
   const label = document.getElementById("queue-label");
   if (!tracks.length) {
@@ -270,15 +274,22 @@ function renderMyTracks() {
   }
   label.style.display = "block";
   label.textContent = `Mes ajouts (${list.length})`;
-  el.innerHTML = list.slice().reverse().map(t => `
-    <div class="my-track">
+  el.innerHTML = list.slice().reverse().map(t => {
+    const liveIndex = currentQueue.findIndex(q => q.uri === t.uri);
+    const played = liveIndex === -1;
+    const positionLabel = played
+      ? "✓ Déjà passée"
+      : `#${liveIndex + 1} / ${queueTotal}`;
+    return `
+    <div class="my-track ${played ? 'played' : ''}">
       <img src="${t.cover}" alt="">
       <div style="flex:1;min-width:0">
         <div class="q-name">${escHtml(t.name)}</div>
         <div class="q-artist">${escHtml(t.artist)}</div>
       </div>
-      <span class="my-position">#${t.position}${queueTotal ? ` / ${queueTotal}` : ''}</span>
-    </div>`).join("");
+      <span class="my-position">${positionLabel}</span>
+    </div>`;
+  }).join("");
 }
 
 renderMyTracks();

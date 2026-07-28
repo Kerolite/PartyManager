@@ -176,6 +176,7 @@ def fetch_now_playing():
     if not item:
         return None
     return {
+        "uri":        item["uri"],
         "name":       item["name"],
         "artist":     ", ".join(a["name"] for a in item["artists"]),
         "cover":      item["album"]["images"][1]["url"] if len(item["album"]["images"]) > 1
@@ -183,13 +184,26 @@ def fetch_now_playing():
         "is_playing": d.get("is_playing", False),
     }
 
+def dequeue_played(uri):
+    """Drop everything up to and including `uri` from our pending queue — it has started playing."""
+    idx = next((i for i, t in enumerate(state["queue"]) if t.get("uri") == uri), None)
+    if idx is not None:
+        del state["queue"][:idx + 1]
+        socketio.emit("queue_update", state["queue"])
+
 def watch_now_playing():
+    last_uri = None
     while True:
         try:
             np = fetch_now_playing()
             if np != state["now_playing"]:
                 state["now_playing"] = np
                 socketio.emit("now_playing", np)
+
+            new_uri = np.get("uri") if np else None
+            if new_uri and new_uri != last_uri:
+                dequeue_played(new_uri)
+            last_uri = new_uri
         except Exception as e:
             print("Erreur now_playing:", e)
         time.sleep(3)
