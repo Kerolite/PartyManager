@@ -14,7 +14,7 @@
   },
   "blue_hawaii": {
     "name": "Blue hawaii",
-    "price": 0.2,
+    "price": 4.0,
     "available": true,
     "emoji": "🌊",
     "description": "Inventé en 1957 par un barman de l'hôtel Hilton d'Honolulu pour écouler du curaçao bleu - resté culte depuis.",
@@ -29,7 +29,7 @@
       "jus_ananas",
       "sirop_de_sucre"
     ],
-    "recipe": "Tu met les ingrédients"
+    "recipe": "Toi même tu connais à force frr"
   },
   "spritz": {
     "name": "Blue Kamikaze (shooter)",
@@ -56,7 +56,8 @@
       "fort",
       "création du barman"
     ],
-    "ingredient_ids": []
+    "ingredient_ids": [],
+    "recipe": ""
   },
   "Bumbo": {
     "name": "Bumbo",
@@ -489,5 +490,39 @@
       "liqueur_cafe",
       "tonic"
     ]
+  },
+  "tchernobyl": {
+    "name": "Tchernobyl",
+    "price": 0,
+    "emoji": "🧪",
+    "description": "",
+    "recipe": "",
+    "tags": [],
+    "ingredient_ids": [
+      "curacao",
+      "cola",
+      "tonic",
+      "sept_up",
+      "citron_vert"
+    ],
+    "user_created": true,
+    "proposed_by": "Karin",
+    "available": true
+  },
+  "bloody_mary": {
+    "name": "Bloody Mary",
+    "price": 0.0,
+    "emoji": "🍹",
+    "description": "",
+    "recipe": "",
+    "tags": [
+      "classique"
+    ],
+    "ingredient_ids": [
+      "sauce_worcestershire",
+      "jus_de_tomate",
+      "sel"
+    ],
+    "available": true
   }
 }

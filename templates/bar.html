@@ -24,6 +24,13 @@
   .jukebox-link { margin-left: auto; color: var(--muted); text-decoration: none; font-size: 0.85rem; border: 1px solid #ffffff15; padding: 6px 12px; border-radius: 20px; white-space: nowrap; }
   .jukebox-link:hover { border-color: var(--accent); color: var(--accent); }
 
+  .info-note {
+    margin: 16px 20px 0; padding: 12px 14px; background: #f59e0b12;
+    border: 1px solid #f59e0b30; border-radius: 10px;
+    font-size: 0.8rem; color: var(--text); line-height: 1.5;
+  }
+  .info-note strong { color: var(--accent); }
+
   .pseudo-wrap { padding: 16px 20px 0; }
   .pseudo-wrap label { font-size: 0.8rem; color: var(--muted); display: block; margin-bottom: 6px; }
   #pseudo-input {
@@ -130,6 +137,11 @@
   <h1>Carte du bar</h1>
   <a href="/" class="jukebox-link">🎵 Jukebox</a>
 </header>
+
+<div class="info-note">
+  🥃 <strong>Shooters et trucs spéciaux</strong> : à commander directement au bar.<br>
+  🌱 Une version différente (virgin, sans gluten, etc.) ? Précise-le en note lors de la commande.
+</div>
 
 <div class="pseudo-wrap">
   <label for="pseudo-input">Ton prénom (obligatoire)</label>
@@ -267,10 +279,12 @@ function renderMenu() {
     return;
   }
 
-  const available = entries.filter(([, item]) => item.available);
-  const unavailable = entries.filter(([, item]) => !item.available);
+  const byName = ([, a], [, b]) => a.name.localeCompare(b.name, "fr");
 
-  const userCreated = available.filter(([, item]) => item.user_created);
+  const available = entries.filter(([, item]) => item.available);
+  const unavailable = entries.filter(([, item]) => !item.available).sort(byName);
+
+  const userCreated = available.filter(([, item]) => item.user_created).sort(byName);
   const availableNormal = available.filter(([, item]) => !item.user_created);
 
   const groups = {};
@@ -282,6 +296,7 @@ function renderMenu() {
       (groups[tag] = groups[tag] || []).push([id, item]);
     });
   });
+  Object.values(groups).forEach(list => list.sort(byName));
 
   const tagNames = Object.keys(groups).filter(t => t !== "autres").sort((a, b) => {
     const ia = categoryOrder.indexOf(a);

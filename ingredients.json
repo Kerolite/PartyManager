@@ -102,5 +102,17 @@
   "menthe": {
     "name": "Menthe",
     "available": true
+  },
+  "jus_de_tomate": {
+    "name": "Jus de tomate",
+    "available": true
+  },
+  "sauce_worcestershire": {
+    "name": "Sauce Worcestershire",
+    "available": true
+  },
+  "sel_2": {
+    "name": "Sel",
+    "available": true
   }
 }
