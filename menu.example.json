@@ -1,0 +1,55 @@
+{
+  "settings": {
+    "show_prices": true,
+    "category_order": [
+      "classique",
+      "long drink",
+      "shooter"
+    ]
+  },
+  "exemple_classique": {
+    "name": "Cocktail Exemple",
+    "price": 5,
+    "available": true,
+    "emoji": "🍹",
+    "description": "L'histoire ou l'anecdote du cocktail - visible sur la carte et dans le menu de commande.",
+    "recipe": "Les proportions et la technique - visible uniquement en admin, pour le barman.",
+    "tags": [
+      "classique",
+      "long drink"
+    ],
+    "ingredient_ids": [
+      "rhum",
+      "citron_vert",
+      "sirop_de_sucre"
+    ]
+  },
+  "exemple_shooter": {
+    "name": "Shooter Exemple",
+    "price": 3,
+    "available": true,
+    "emoji": "💥",
+    "description": "",
+    "recipe": "",
+    "tags": [
+      "shooter",
+      "fort"
+    ],
+    "ingredient_ids": [
+      "vodka",
+      "curacao"
+    ]
+  },
+  "exemple_creation_invite": {
+    "name": "Création d'invité Exemple",
+    "price": 0,
+    "available": true,
+    "emoji": "🧪",
+    "description": "Les cocktails proposés par les invités depuis /bar ressemblent à ceci - même structure, avec en plus 'user_created' et 'proposed_by'.",
+    "recipe": "",
+    "tags": [],
+    "ingredient_ids": [],
+    "user_created": true,
+    "proposed_by": "Prénom de l'invité"
+  }
+}

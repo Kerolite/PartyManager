@@ -1,0 +1,29 @@
+{
+  "rhum": {
+    "name": "Rhum",
+    "available": true
+  },
+  "vodka": {
+    "name": "Vodka",
+    "available": true
+  },
+  "citron_vert": {
+    "name": "Citron vert",
+    "available": true
+  },
+  "sirop_de_sucre": {
+    "name": "Sirop de sucre",
+    "available": true
+  },
+  "curacao": {
+    "name": "Curaçao",
+    "available": false
+  },
+  "lait": {
+    "name": "Lait",
+    "available": true,
+    "allergens": [
+      "lactose"
+    ]
+  }
+}

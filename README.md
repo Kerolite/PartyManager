@@ -54,6 +54,13 @@ SPOTIFY_CLIENT_SECRET=your_client_secret
 
 In your Spotify app settings, add `http://127.0.0.1:5000/callback` as a Redirect URI.
 
+`menu.json` and `ingredients.json` ship with this project's actual party menu. To start from a blank slate instead, replace them with the provided templates:
+
+```bash
+cp menu.example.json menu.json
+cp ingredients.example.json ingredients.json
+```
+
 ### Running
 
 ```bash
@@ -74,6 +81,8 @@ Log in with Spotify from `/admin` before the party starts to enable search and q
 main.py                    Flask app, Socket.IO events, all routes
 menu.json                  Cocktails (persisted, hot-reloaded on change)
 ingredients.json           Ingredient stock (persisted, hot-reloaded on change)
+menu.example.json          Blank-slate template for menu.json
+ingredients.example.json   Blank-slate template for ingredients.json
 templates/
   jukebox.html              Guest-facing music search & queue
   bar.html                  Guest-facing menu, ordering, and cocktail creation
