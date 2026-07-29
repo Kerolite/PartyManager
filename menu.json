@@ -17,7 +17,7 @@
     "price": 0.2,
     "available": true,
     "emoji": "🌊",
-    "description": "Rhum, vodka, curaçao, jus d'ananas, sirop de sucre",
+    "description": "Inventé en 1957 par un barman de l'hôtel Hilton d'Honolulu pour écouler du curaçao bleu - resté culte depuis.",
     "tags": [
       "long drink",
       "sélection du barman"
@@ -28,14 +28,15 @@
       "curacao",
       "jus_ananas",
       "sirop_de_sucre"
-    ]
+    ],
+    "recipe": "Tu met les ingrédients"
   },
   "spritz": {
     "name": "Blue Kamikaze (shooter)",
     "price": 3,
     "available": true,
     "emoji": "🔵",
-    "description": "Vodka, curaçao",
+    "description": "",
     "tags": [
       "shooter",
       "fort"
@@ -62,7 +63,7 @@
     "price": 0,
     "available": true,
     "emoji": "🏴‍☠️",
-    "description": "CRS de wish",
+    "description": "Le grog des pirates des Caraïbes aux 17e-18e siècles - rhum, sucre et eau, la boisson des flibustiers.",
     "tags": [
       "classique"
     ],
@@ -77,7 +78,7 @@
     "price": 0,
     "available": true,
     "emoji": "🇵🇱",
-    "description": "CRS polonais (vodka)",
+    "description": "La p'tite sœur vodka de la Caipirinha, popularisée par les marques de vodka pour séduire un public plus large.",
     "tags": [
       "classique"
     ],
@@ -92,7 +93,7 @@
     "price": 0,
     "available": true,
     "emoji": "🍯",
-    "description": "Rhum, miel, citron vert, eau",
+    "description": "",
     "tags": [
       "long drink"
     ],
@@ -108,7 +109,7 @@
     "price": 0,
     "available": true,
     "emoji": "🌿",
-    "description": "CRS normal 🗣️",
+    "description": "Cocktail national du Brésil, né au début du 20e siècle - on le buvait même comme remède contre la grippe espagnole.",
     "tags": [
       "classique"
     ],
@@ -123,7 +124,7 @@
     "price": 0,
     "available": true,
     "emoji": "💧",
-    "description": "CRS à l'eau gazeuse",
+    "description": "Inventé à Washington D.C. dans les années 1880, baptisé d'après un lobbyiste, le colonel Joe Rickey.",
     "tags": [
       "long drink"
     ],
@@ -139,7 +140,7 @@
     "price": 0,
     "available": true,
     "emoji": "🥤",
-    "description": "Rhum, cola, citron",
+    "description": "Né à La Havane en 1900, quand un soldat américain a levé son verre à l'indépendance cubaine : « ¡Por Cuba libre! »",
     "tags": [
       "long drink",
       "classique"
@@ -155,7 +156,7 @@
     "price": 0,
     "available": true,
     "emoji": "🍈",
-    "description": "CRS au sirop de sucre",
+    "description": "Inventé en 1898 par un ingénieur américain à Cuba, à court de whisky pendant une épidémie de fièvre jaune.",
     "tags": [
       "classique"
     ],
@@ -170,7 +171,7 @@
     "price": 0,
     "available": true,
     "emoji": "🍸",
-    "description": "CRS au gin",
+    "description": "Créé par la marine royale britannique pour faire avaler aux marins leur ration anti-scorbut de citron plus facilement.",
     "tags": [
       "classique"
     ],
@@ -185,7 +186,7 @@
     "price": 0,
     "available": true,
     "emoji": "✨",
-    "description": "Gin, citron JAUNE, sirop de sucre, eau gazeuse",
+    "description": "",
     "tags": [
       "long drink"
     ],
@@ -201,7 +202,7 @@
     "price": 0,
     "available": true,
     "emoji": "🍋",
-    "description": "Gin, citron jaune, sirop de sucre, oeuf (au choix)",
+    "description": "",
     "tags": [
       "classique"
     ],
@@ -217,7 +218,7 @@
     "price": 0,
     "available": true,
     "emoji": "🫧",
-    "description": "Gin, tonic (no shit Sherlock)",
+    "description": "Inventé par les Britanniques en Inde coloniale pour rendre buvable leur dose quotidienne de quinine anti-paludisme.",
     "tags": [
       "long drink",
       "classique"
@@ -232,7 +233,7 @@
     "price": 0,
     "available": true,
     "emoji": "🥃",
-    "description": "Jack Da, eau gazeuse ou ginger beer",
+    "description": "",
     "tags": [
       "long drink"
     ],
@@ -247,7 +248,7 @@
     "price": 0,
     "available": true,
     "emoji": "🐂",
-    "description": "Tequila, rhum, vodka",
+    "description": "",
     "tags": [
       "shooter",
       "fort"
@@ -263,7 +264,7 @@
     "price": 0,
     "available": true,
     "emoji": "☕",
-    "description": "Whisky, miel, citron jaune, eau (avec modération)",
+    "description": "",
     "tags": [
       "long drink"
     ],
@@ -279,7 +280,7 @@
     "price": 0,
     "available": true,
     "emoji": "🤠",
-    "description": "Jack Da, cola",
+    "description": "",
     "tags": [
       "long drink",
       "classique"
@@ -294,7 +295,7 @@
     "price": 0.0,
     "available": true,
     "emoji": "💣",
-    "description": "Jäger, red bull",
+    "description": "Popularisé dans les bars allemands des années 90 avant de conquérir le monde entier une décennie plus tard.",
     "tags": [
       "shooter",
       "fort",
@@ -310,7 +311,7 @@
     "price": 0,
     "available": true,
     "emoji": "✈️",
-    "description": "Vodka, cointreau, ciron vert",
+    "description": "Popularisé aux États-Unis dans les années 70-80, en clin d'œil (osé) aux pilotes japonais de la Seconde Guerre mondiale.",
     "tags": [
       "classique"
     ],
@@ -325,7 +326,7 @@
     "price": 0,
     "available": true,
     "emoji": "🍋",
-    "description": "Vodka, citron jaune, sirop de sucre",
+    "description": "",
     "tags": [
       "classique"
     ],
@@ -340,7 +341,7 @@
     "price": 0.0,
     "available": true,
     "emoji": "☠️",
-    "description": "Vodka, tequila, rhum, gin, cointreau, citron jaune, sirop de sucre, cola",
+    "description": "Inventé en 1972 lors d'un concours à Long Island : trouver le cocktail le plus fort possible sans goût d'alcool.",
     "tags": [
       "fort",
       "long drink",
@@ -362,7 +363,7 @@
     "price": 0,
     "available": true,
     "emoji": "🧂",
-    "description": "Tequila, cointreau, citron vert, sel",
+    "description": "Née au Mexique dans les années 40 - personne ne sait vraiment qui l'a inventée, ni pour quelle Margarita.",
     "tags": [
       "classique"
     ],
@@ -378,7 +379,7 @@
     "price": 0,
     "available": true,
     "emoji": "🍸",
-    "description": "Vodka citron, cointreau, citron jaune",
+    "description": "",
     "tags": [
       "classique"
     ],
@@ -393,7 +394,7 @@
     "price": 0,
     "available": true,
     "emoji": "🌱",
-    "description": "Rhum blanc, citron vert, menthe, sucre, eau gazeuse",
+    "description": "Né à Cuba, chouchou d'Hemingway qui le sirotait à La Bodeguita del Medio, à La Havane.",
     "tags": [
       "long drink",
       "classique"
@@ -411,7 +412,7 @@
     "price": 0,
     "available": true,
     "emoji": "🚑",
-    "description": "Vodka, rhum, tequila, gin, curaçao, citron jaune, sirop de sucre, 7-up",
+    "description": "",
     "tags": [
       "fort",
       "long drink"
@@ -432,7 +433,7 @@
     "price": 0,
     "available": true,
     "emoji": "🍺",
-    "description": "Liqueur de café, bailys",
+    "description": "",
     "tags": [
       "shooter",
       "café"
@@ -447,7 +448,7 @@
     "price": 0,
     "available": true,
     "emoji": "⚫",
-    "description": "Vodka, liqueur de café",
+    "description": "Créé en 1949 par un barman belge pour l'ambassadrice américaine en Belgique - malgré son nom, rien de russe là-dedans.",
     "tags": [
       "café"
     ],
@@ -461,7 +462,7 @@
     "price": 0,
     "available": true,
     "emoji": "🐶",
-    "description": "Vodka, liqueur de café, lait, cola",
+    "description": "",
     "tags": [
       "café",
       "long drink"
@@ -478,7 +479,7 @@
     "price": 0,
     "available": true,
     "emoji": "🧠",
-    "description": "Vodka, liqueur de café, tonic",
+    "description": "",
     "tags": [
       "café",
       "long drink"

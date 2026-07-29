@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>⚡ Admin — Commandes</title>
+<title>⚡ Admin - Commandes</title>
 <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -205,7 +205,7 @@ socket.on("new_order", order => {
   orders.unshift(order);
   renderOrders(true);
   updateStats();
-  showToast(`🍹 ${order.pseudo} — ${order.emoji} ${order.name}${order.comment ? ' 💬' : ''}`);
+  showToast(`🍹 ${order.pseudo} - ${order.emoji} ${order.name}${order.comment ? ' 💬' : ''}`);
 });
 
 socket.on("orders_cleared", () => {
@@ -269,7 +269,7 @@ function renderAvailability() {
   const grid = document.getElementById("avail-grid");
   const entries = Object.entries(ingredientsData).sort((a, b) => a[1].name.localeCompare(b[1].name, "fr"));
   if (!entries.length) {
-    grid.innerHTML = `<span class="empty">Aucun ingrédient — <a href="/admin/ingredients" style="color:var(--accent)">crée le premier</a></span>`;
+    grid.innerHTML = `<span class="empty">Aucun ingrédient - <a href="/admin/ingredients" style="color:var(--accent)">crée le premier</a></span>`;
     return;
   }
   grid.innerHTML = entries.map(([id, ing]) => `
@@ -325,10 +325,10 @@ function renderOrderList(elId, list, emptyMsg, highlightFirst) {
         <div class="order-name ${o.paid ? 'strike' : ''}">${escHtml(o.name)}${o.user_created ? ' 🧪' : ''}</div>
         <div class="order-meta">par <strong>${escHtml(o.pseudo)}</strong></div>
         ${o.comment ? `<div class="order-comment">💬 ${escHtml(o.comment)}</div>` : ''}
-        ${o.user_created && (o.ingredient_names?.length || o.description) ? `
+        ${(o.ingredient_names?.length || o.recipe) ? `
           <div class="order-recipe">
-            ${o.ingredient_names?.length ? `<strong>Recette :</strong> ${escHtml(o.ingredient_names.join(", "))}` : ''}
-            ${o.description ? `${o.ingredient_names?.length ? '<br>' : ''}${escHtml(o.description)}` : ''}
+            ${o.ingredient_names?.length ? `<strong>Ingrédients :</strong> ${escHtml(o.ingredient_names.join(", "))}` : ''}
+            ${o.recipe ? `${o.ingredient_names?.length ? '<br>' : ''}<strong>Préparation :</strong> ${escHtml(o.recipe)}` : ''}
           </div>` : ''}
       </div>
       <div class="order-time">${escHtml(o.time)}</div>

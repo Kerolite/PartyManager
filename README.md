@@ -1,6 +1,6 @@
 # 🎉 PartyManager
 
-A self-hosted, real-time dashboard for running a house party: a collaborative Spotify jukebox, a live bar ordering system, and an admin panel to run the night — all synced instantly across every connected device via Socket.IO.
+A self-hosted, real-time dashboard for running a house party: a collaborative Spotify jukebox, a live bar ordering system, and an admin panel to run the night - all synced instantly across every connected device via Socket.IO.
 
 ## Features
 
@@ -17,7 +17,7 @@ A self-hosted, real-time dashboard for running a house party: a collaborative Sp
 
 **Ingredient-driven availability**
 - Cocktail availability is derived from ingredient stock, not set by hand
-- Toggle an ingredient off and every cocktail that needs it goes out of stock automatically — toggle it back on and they return, in real time
+- Toggle an ingredient off and every cocktail that needs it goes out of stock automatically - toggle it back on and they return, in real time
 
 **Admin panel**
 - Order tracking (pending / settled), with per-order notes and, for guest-made cocktails, the recipe used
@@ -27,7 +27,7 @@ A self-hosted, real-time dashboard for running a house party: a collaborative Sp
 
 ## Tech stack
 
-Python, Flask, Flask-SocketIO, the Spotify Web API. State is kept in flat JSON files (`menu.json`, `ingredients.json`) — no database, by design: this is built to run locally for the duration of one party, not as a production service.
+Python, Flask, Flask-SocketIO, the Spotify Web API. State is kept in flat JSON files (`menu.json`, `ingredients.json`) - no database, by design: this is built to run locally for the duration of one party, not as a production service.
 
 ## Getting started
 
@@ -84,4 +84,4 @@ templates/
 
 ## License
 
-Personal project, shared as-is for reference. No license file yet — ask before reusing in anything beyond a fork.
+Personal project, shared as-is for reference. No license file yet - ask before reusing in anything beyond a fork.

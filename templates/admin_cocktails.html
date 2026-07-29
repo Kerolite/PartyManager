@@ -214,8 +214,13 @@
     </div>
 
     <div class="field">
-      <label for="f-desc">Description (optionnel)</label>
-      <textarea id="f-desc" maxlength="150" placeholder="Un p'tit mot sur ce cocktail..."></textarea>
+      <label for="f-desc">Histoire / anecdote (optionnel)</label>
+      <textarea id="f-desc" maxlength="150" placeholder="Un p'tit mot sur ce cocktail... (visible sur la carte du bar)"></textarea>
+    </div>
+
+    <div class="field">
+      <label for="f-recipe">Préparation (optionnel)</label>
+      <textarea id="f-recipe" maxlength="500" placeholder="Proportions, ordre, technique... (visible uniquement en admin, pour préparer la commande)"></textarea>
     </div>
 
     <div class="field">
@@ -352,6 +357,7 @@ function renderList() {
         <div class="item-name">${escHtml(item.name)}</div>
         ${item.description ? `<div class="item-desc">${escHtml(item.description)}</div>` : ''}
         ${ingNames.length ? `<div class="item-desc">🧪 ${escHtml(ingNames.join(", "))}</div>` : ''}
+        ${item.recipe ? `<div class="item-desc">📝 ${escHtml(item.recipe)}</div>` : ''}
         <div class="item-price">${item.price}€${!item.available ? ` · Manque : ${escHtml(missing.join(", ") || '?')}` : ''}</div>
         ${(item.tags || []).length ? `<div class="item-tags">${item.tags.map(t => `<span class="tag-chip">${escHtml(t)}</span>`).join("")}</div>` : ''}
       </div>
@@ -381,7 +387,7 @@ function renderIngredientPicker() {
   const entries = Object.entries(ingredients).sort((a, b) => a[1].name.localeCompare(b[1].name, "fr"));
 
   if (!entries.length) {
-    picker.innerHTML = `<span class="field-hint">Aucun ingrédient créé — <a href="/admin/ingredients" style="color:var(--accent)">gère-les ici</a></span>`;
+    picker.innerHTML = `<span class="field-hint">Aucun ingrédient créé - <a href="/admin/ingredients" style="color:var(--accent)">gère-les ici</a></span>`;
   } else {
     picker.innerHTML = entries.map(([id, ing]) => `
       <button type="button" class="ing-pill ${currentIngredientIds.includes(id) ? 'selected' : ''} ${ing.available ? '' : 'out'}" data-id="${id}">${escHtml(ing.name)}</button>
@@ -408,7 +414,7 @@ function updateAvailPreview() {
     el.textContent = "✅ Disponible";
   } else {
     el.className = "avail-status ko";
-    el.textContent = `❌ Indisponible — manque : ${missing.join(", ")}`;
+    el.textContent = `❌ Indisponible - manque : ${missing.join(", ")}`;
   }
 }
 
@@ -420,6 +426,7 @@ function openCreate() {
   document.getElementById("f-emoji").value = "🍹";
   document.getElementById("f-name").value = "";
   document.getElementById("f-desc").value = "";
+  document.getElementById("f-recipe").value = "";
   document.getElementById("f-price").value = 0;
   setTags([]);
   setIngredientIds([]);
@@ -435,6 +442,7 @@ function openEdit(id) {
   document.getElementById("f-emoji").value = item.emoji;
   document.getElementById("f-name").value = item.name;
   document.getElementById("f-desc").value = item.description || "";
+  document.getElementById("f-recipe").value = item.recipe || "";
   document.getElementById("f-price").value = item.price;
   setTags(item.tags || []);
   setIngredientIds(item.ingredient_ids || []);
@@ -516,6 +524,7 @@ document.getElementById("modal-confirm").onclick = async () => {
     name,
     emoji:          document.getElementById("f-emoji").value.trim() || "🍹",
     description:    document.getElementById("f-desc").value.trim(),
+    recipe:         document.getElementById("f-recipe").value.trim(),
     price:          parseFloat(document.getElementById("f-price").value) || 0,
     tags:           currentTags,
     ingredient_ids: currentIngredientIds,

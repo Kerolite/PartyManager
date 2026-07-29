@@ -18,7 +18,7 @@ REDIRECT_URI  = "http://127.0.0.1:5000/callback"
 SCOPE         = "user-read-playback-state user-modify-playback-state streaming"
 
 if not CLIENT_ID or not CLIENT_SECRET:
-    print("⚠️  SPOTIFY_CLIENT_ID / SPOTIFY_CLIENT_SECRET manquants — copie .env.example en .env et renseigne-les.")
+    print("⚠️  SPOTIFY_CLIENT_ID / SPOTIFY_CLIENT_SECRET manquants - copie .env.example en .env et renseigne-les.")
 
 # ── State global ────────────────────────────────────────────────────────────
 state = {
@@ -185,7 +185,7 @@ def fetch_now_playing():
     }
 
 def dequeue_played(uri):
-    """Drop everything up to and including `uri` from our pending queue — it has started playing."""
+    """Drop everything up to and including `uri` from our pending queue - it has started playing."""
     idx = next((i for i, t in enumerate(state["queue"]) if t.get("uri") == uri), None)
     if idx is not None:
         del state["queue"][:idx + 1]
@@ -322,6 +322,7 @@ def propose_cocktail():
         "price":          0,
         "emoji":          (data.get("emoji") or "🧪").strip()[:4] or "🧪",
         "description":    (data.get("description") or "").strip()[:150],
+        "recipe":         (data.get("recipe") or "").strip()[:300],
         "tags":           [],
         "ingredient_ids": normalize_ingredient_ids(data.get("ingredient_ids")),
         "user_created":   True,
@@ -359,6 +360,7 @@ def order():
         "user_created":     bool(item.get("user_created")),
         "ingredient_names": ingredient_names,
         "description":      item.get("description", ""),
+        "recipe":           item.get("recipe", ""),
     }
     orders.append(order_obj)
     socketio.emit("new_order", order_obj)
@@ -394,6 +396,8 @@ def update_menu():
             item["emoji"] = data["emoji"].strip() or item["emoji"]
         if "description" in data:
             item["description"] = data["description"].strip()
+        if "recipe" in data:
+            item["recipe"] = data["recipe"].strip()
         if "tags" in data:
             item["tags"] = normalize_tags(data["tags"])
         if "ingredient_ids" in data:
@@ -422,6 +426,7 @@ def create_menu_item():
         "price":          price,
         "emoji":          (data.get("emoji") or "🍹").strip() or "🍹",
         "description":    (data.get("description") or "").strip(),
+        "recipe":         (data.get("recipe") or "").strip(),
         "tags":           normalize_tags(data.get("tags")),
         "ingredient_ids": normalize_ingredient_ids(data.get("ingredient_ids")),
     }

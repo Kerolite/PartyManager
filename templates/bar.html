@@ -167,8 +167,12 @@
       <div class="field-hint">Aucun ingrédient sélectionné => toujours disponible.</div>
     </div>
     <div class="field">
-      <label for="p-desc">Indications spéciales (optionnel)</label>
-      <textarea id="p-desc" maxlength="150" placeholder="L'histoire, l'inspiration... ou un ingrédient supplémentaire ?"></textarea>
+      <label for="p-desc">Histoire / anecdote (optionnel)</label>
+      <textarea id="p-desc" maxlength="150" placeholder="L'inspiration, l'histoire derrière ce breuvage... (visible sur la carte)"></textarea>
+    </div>
+    <div class="field">
+      <label for="p-recipe">Préparation (optionnel)</label>
+      <textarea id="p-recipe" maxlength="250" placeholder="Les proportions, l'ordre, une astuce... (visible seulement par le barman)"></textarea>
     </div>
     <div class="modal-btns">
       <button class="btn-cancel" id="propose-cancel">Annuler</button>
@@ -182,6 +186,7 @@
     <div id="modal-emoji" style="font-size:2.5rem;margin-bottom:8px"></div>
     <h2 id="modal-name"></h2>
     <p id="modal-desc"></p>
+    <p id="modal-ingredients" style="font-size:0.8rem"></p>
     <label for="modal-comment" style="font-size:0.8rem;color:var(--muted);display:block;margin-bottom:6px">Un mot pour le bar ? (optionnel)</label>
     <textarea id="modal-comment" maxlength="100" placeholder="Ex: virgin, sans glaçons..." style="width:100%;padding:10px 12px;background:var(--surface2);border:1px solid #ffffff15;border-radius:8px;color:var(--text);font-size:0.9rem;font-family:inherit;resize:vertical;min-height:44px;outline:none;margin-bottom:20px"></textarea>
     <div class="modal-btns">
@@ -218,12 +223,17 @@ fetch("/api/menu").then(r => r.json()).then(data => { menu = data; renderMenu();
 fetch("/api/ingredients").then(r => r.json()).then(data => { ingredients = data; });
 fetch("/api/trending").then(r => r.json()).then(data => { trendingIds = data; renderMenu(); });
 
+function ingredientNames(item) {
+  return (item.ingredient_ids || []).map(iid => ingredients[iid]?.name).filter(Boolean);
+}
+
 function renderCard(id, item, showPrices) {
+  const ingNames = ingredientNames(item);
   return `
     <div class="item ${item.available ? 'available' : 'unavailable'}" data-id="${id}">
       <div class="item-emoji">${item.emoji}</div>
       <div class="item-name">${escHtml(item.name)}</div>
-      ${item.description ? `<div class="item-desc">${escHtml(item.description)}</div>` : '<div class="item-desc"></div>'}
+      ${ingNames.length ? `<div class="item-desc">${escHtml(ingNames.join(" · "))}</div>` : '<div class="item-desc"></div>'}
       ${item.user_created ? `<div class="item-proposed">🧪 par ${escHtml(item.proposed_by || 'quelqu\'un')}</div>` : ''}
       <div class="item-footer">
         ${showPrices
@@ -315,9 +325,11 @@ function renderMenu() {
 
       document.getElementById("modal-name").textContent =
         showPrices
-          ? item.name + " — " + item.price + "€"
+          ? item.name + " - " + item.price + "€"
           : item.name;
       document.getElementById("modal-desc").textContent = item.description;
+      const ingNames = ingredientNames(item);
+      document.getElementById("modal-ingredients").textContent = ingNames.length ? ingNames.join(" · ") : "";
       document.getElementById("modal-comment").value = "";
       document.getElementById("modal").classList.add("show");
     });
@@ -366,7 +378,7 @@ function renderProposeIngredientPicker() {
   const entries = Object.entries(ingredients).sort((a, b) => a[1].name.localeCompare(b[1].name, "fr"));
 
   if (!entries.length) {
-    picker.innerHTML = `<span class="field-hint">Aucun ingrédient dispo pour composer — demande à l'admin d'en ajouter</span>`;
+    picker.innerHTML = `<span class="field-hint">Aucun ingrédient dispo pour composer - demande à l'admin d'en ajouter</span>`;
     return;
   }
   picker.innerHTML = entries.map(([id, ing]) => `
@@ -386,6 +398,7 @@ document.getElementById("propose-card").addEventListener("click", () => {
   document.getElementById("p-emoji").value = "";
   document.getElementById("p-name").value = "";
   document.getElementById("p-desc").value = "";
+  document.getElementById("p-recipe").value = "";
   proposeIngredientIds = [];
   renderProposeIngredientPicker();
   document.getElementById("propose-modal").classList.add("show");
@@ -420,6 +433,7 @@ document.getElementById("propose-confirm").onclick = async () => {
       name,
       emoji: document.getElementById("p-emoji").value.trim(),
       description: document.getElementById("p-desc").value.trim(),
+      recipe: document.getElementById("p-recipe").value.trim(),
       ingredient_ids: proposeIngredientIds,
       pseudo,
     })
