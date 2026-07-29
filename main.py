@@ -476,7 +476,7 @@ def create_ingredient():
     if not name:
         return jsonify({"ok": False, "error": "Nom requis"}), 400
     ing_id = slugify_ingredient(name)
-    ingredients[ing_id] = {"name": name, "available": True}
+    ingredients[ing_id] = {"name": name, "available": True, "allergens": normalize_tags(data.get("allergens"))}
     save_ingredients()
     socketio.emit("ingredients_update", ingredients)
     return jsonify({"ok": True, "id": ing_id})
@@ -491,6 +491,8 @@ def update_ingredient():
         ingredients[ing_id]["name"] = data["name"].strip() or ingredients[ing_id]["name"]
     if "available" in data:
         ingredients[ing_id]["available"] = bool(data["available"])
+    if "allergens" in data:
+        ingredients[ing_id]["allergens"] = normalize_tags(data["allergens"])
     save_ingredients()
     changed = recompute_availability()
     if changed:

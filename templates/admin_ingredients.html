@@ -48,7 +48,9 @@
     border: 1px solid #ffffff0a;
   }
   .item.off { opacity: .55; }
-  .item-name { flex: 1; font-size: 0.92rem; font-weight: 600; min-width: 0; }
+  .item-info { flex: 1; min-width: 0; }
+  .item-name { font-size: 0.92rem; font-weight: 600; }
+  .item-allergens { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
 
   .switch { position: relative; width: 44px; height: 26px; flex-shrink: 0; }
   .switch input { opacity: 0; width: 0; height: 0; }
@@ -95,6 +97,35 @@
   }
   .field input:focus { border-color: var(--accent); }
 
+  .allergen-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: #e74c3c22; color: var(--red); border: 1px solid #e74c3c40;
+    border-radius: 20px; padding: 3px 8px 3px 10px; font-size: 0.72rem; font-weight: 600;
+  }
+  .allergen-chip button {
+    all: unset; cursor: pointer; font-size: 0.8rem; line-height: 1; color: var(--red);
+    display: grid; place-items: center; width: 14px; height: 14px;
+  }
+  .tag-input-box {
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    padding: 8px 10px; background: var(--surface2); border: 1px solid #ffffff15;
+    border-radius: 8px; transition: border-color .2s;
+  }
+  .tag-input-box:focus-within { border-color: var(--accent); }
+  .tag-input-box input {
+    flex: 1; min-width: 90px; border: none; background: transparent; outline: none;
+    color: var(--text); font-size: 0.88rem; font-family: inherit; padding: 2px;
+  }
+  .quick-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .quick-tag-btn {
+    padding: 5px 10px; border-radius: 20px; font-size: 0.76rem; font-weight: 600;
+    border: 1px dashed #ffffff2a; background: transparent; color: var(--muted); cursor: pointer;
+    transition: border-color .15s, color .15s;
+  }
+  .quick-tag-btn:hover { border-color: var(--red); color: var(--red); }
+  .quick-tag-btn.active { border-style: solid; border-color: #e74c3c60; background: #e74c3c22; color: var(--red); }
+  .field-hint { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
+
   .modal-btns { display: flex; gap: 10px; margin-top: 4px; }
   .btn-cancel { flex: 1; padding: 12px; background: var(--surface2); border: 1px solid #ffffff15; border-radius: 10px; color: var(--text); font-size: 0.95rem; cursor: pointer; }
   .btn-confirm { flex: 1; padding: 12px; background: var(--accent); border: none; border-radius: 10px; color: #000; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
@@ -135,10 +166,18 @@
 
 <div class="modal-overlay" id="modal">
   <div class="modal">
-    <h2>Nouvel ingrédient</h2>
+    <h2 id="modal-title">Nouvel ingrédient</h2>
     <div class="field">
       <label for="f-name">Nom</label>
       <input id="f-name" type="text" maxlength="30" placeholder="Ex: Rhum">
+    </div>
+    <div class="field">
+      <label for="f-allergen-field">Allergènes (optionnel)</label>
+      <div class="tag-input-box" id="allergen-box">
+        <input id="f-allergen-field" type="text" placeholder="gluten, lactose...">
+      </div>
+      <div class="quick-tags" id="quick-allergens"></div>
+      <div class="field-hint">Entrée ou virgule pour ajouter, ⌫ pour retirer le dernier.</div>
     </div>
     <div class="modal-btns">
       <button class="btn-cancel" id="modal-cancel">Annuler</button>
@@ -168,13 +207,21 @@ function renderList() {
 
   list.innerHTML = entries.map(([id, ing]) => `
     <div class="item ${ing.available ? '' : 'off'}" data-id="${id}">
-      <div class="item-name">${escHtml(ing.name)}</div>
+      <div class="item-info">
+        <div class="item-name">${escHtml(ing.name)}</div>
+        ${(ing.allergens || []).length ? `<div class="item-allergens">${ing.allergens.map(a => `<span class="allergen-chip">⚠️ ${escHtml(a)}</span>`).join("")}</div>` : ''}
+      </div>
       <label class="switch">
         <input type="checkbox" ${ing.available ? 'checked' : ''} data-action="toggle" data-id="${id}">
         <span class="switch-track"></span>
       </label>
+      <button class="icon-btn" data-action="edit" data-id="${id}" aria-label="Modifier">✏️</button>
       <button class="icon-btn danger" data-action="delete" data-id="${id}" aria-label="Supprimer">🗑️</button>
     </div>`).join("");
+
+  list.querySelectorAll('[data-action="edit"]').forEach(btn => {
+    btn.addEventListener("click", () => openEdit(btn.dataset.id));
+  });
 
   list.querySelectorAll('[data-action="toggle"]').forEach(input => {
     input.addEventListener("change", () => {
@@ -193,14 +240,90 @@ function renderList() {
   });
 }
 
+// ── Allergènes (chip input) ─────────────────────────────────────────────
+const COMMON_ALLERGENS = ["gluten", "lactose", "œuf", "fruits à coque", "arachide", "soja", "sulfites"];
+let currentAllergens = [];
+let editingId = null;
+
+function setAllergens(allergens) {
+  currentAllergens = [...allergens];
+  renderAllergens();
+}
+
+function renderAllergens() {
+  const box = document.getElementById("allergen-box");
+  const input = document.getElementById("f-allergen-field");
+  box.querySelectorAll(".allergen-chip").forEach(el => el.remove());
+  currentAllergens.forEach((tag, i) => {
+    const chip = document.createElement("span");
+    chip.className = "allergen-chip";
+    chip.innerHTML = `⚠️ ${escHtml(tag)} <button type="button" aria-label="Retirer">✕</button>`;
+    chip.querySelector("button").addEventListener("click", () => {
+      currentAllergens.splice(i, 1);
+      renderAllergens();
+    });
+    box.insertBefore(chip, input);
+  });
+
+  document.getElementById("quick-allergens").innerHTML = COMMON_ALLERGENS.map(a => `
+    <button type="button" class="quick-tag-btn ${currentAllergens.includes(a) ? 'active' : ''}" data-allergen="${escHtml(a)}">⚠️ ${escHtml(a)}</button>
+  `).join("");
+  document.querySelectorAll("#quick-allergens .quick-tag-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const a = btn.dataset.allergen;
+      const i = currentAllergens.indexOf(a);
+      if (i === -1) currentAllergens.push(a); else currentAllergens.splice(i, 1);
+      renderAllergens();
+    });
+  });
+}
+
+function addAllergenFromInput() {
+  const input = document.getElementById("f-allergen-field");
+  const tag = input.value.trim().toLowerCase();
+  input.value = "";
+  if (tag && !currentAllergens.includes(tag)) {
+    currentAllergens.push(tag);
+    renderAllergens();
+  }
+}
+
+document.getElementById("f-allergen-field").addEventListener("keydown", e => {
+  if (e.key === "Enter" || e.key === ",") {
+    e.preventDefault();
+    addAllergenFromInput();
+  } else if (e.key === "Backspace" && !e.target.value && currentAllergens.length) {
+    currentAllergens.pop();
+    renderAllergens();
+  }
+});
+document.getElementById("f-allergen-field").addEventListener("blur", addAllergenFromInput);
+
 document.getElementById("add-btn").addEventListener("click", () => {
+  editingId = null;
+  document.getElementById("modal-title").textContent = "Nouvel ingrédient";
+  document.getElementById("modal-confirm").textContent = "Créer";
   document.getElementById("f-name").value = "";
+  setAllergens([]);
   document.getElementById("modal").classList.add("show");
   document.getElementById("f-name").focus();
 });
 
+function openEdit(id) {
+  const ing = ingredients[id];
+  if (!ing) return;
+  editingId = id;
+  document.getElementById("modal-title").textContent = "Modifier l'ingrédient";
+  document.getElementById("modal-confirm").textContent = "Enregistrer";
+  document.getElementById("f-name").value = ing.name;
+  setAllergens(ing.allergens || []);
+  document.getElementById("modal").classList.add("show");
+  document.getElementById("f-name").focus();
+}
+
 function closeModal() {
   document.getElementById("modal").classList.remove("show");
+  editingId = null;
 }
 document.getElementById("modal-cancel").onclick = closeModal;
 document.getElementById("modal").addEventListener("click", e => {
@@ -210,13 +333,19 @@ document.getElementById("modal").addEventListener("click", e => {
 document.getElementById("modal-confirm").onclick = async () => {
   const name = document.getElementById("f-name").value.trim();
   if (!name) { showToast("Le nom est requis", true); return; }
-  const r = await fetch("/api/admin/ingredients/create", {
+  addAllergenFromInput();
+
+  const payload = { name, allergens: currentAllergens };
+  const url = editingId ? "/api/admin/ingredients" : "/api/admin/ingredients/create";
+  if (editingId) payload.id = editingId;
+
+  const r = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name }),
+    body: JSON.stringify(payload),
   }).then(r => r.json());
   if (r.ok) {
-    showToast("✓ Ingrédient créé");
+    showToast(editingId ? "✓ Ingrédient modifié" : "✓ Ingrédient créé");
     closeModal();
   } else {
     showToast(r.error || "Erreur, réessaie", true);

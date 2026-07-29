@@ -40,6 +40,17 @@
   }
   #pseudo-input:focus { border-color: var(--accent); }
 
+  .allergen-wrap { padding: 14px 20px 0; }
+  .allergen-wrap label { font-size: 0.8rem; color: var(--muted); display: block; margin-bottom: 8px; }
+  .allergen-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .allergen-pill {
+    padding: 6px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600;
+    border: 1px dashed #ffffff2a; background: transparent; color: var(--muted); cursor: pointer;
+    transition: border-color .15s, background .15s, color .15s;
+  }
+  .allergen-pill:hover { border-color: #e74c3c60; }
+  .allergen-pill.active { border-style: solid; border-color: #e74c3c60; background: #e74c3c22; color: #e74c3c; }
+
   .menu-grid { padding: 0 20px 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
   .category-title { padding: 0 20px; font-size: 0.75rem; font-weight: 700; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; margin: 22px 0 10px; }
   .category-title:first-child { margin-top: 20px; }
@@ -54,6 +65,8 @@
   .item.available { cursor: pointer; }
   .item.available:hover { border-color: var(--accent); background: var(--surface2); }
   .item.unavailable { opacity: .45; }
+  .item.blocked { opacity: .5; }
+  .item-allergen-warning { font-size: 0.68rem; color: #e74c3c; font-weight: 600; }
 
   .item-emoji { font-size: 2rem; line-height: 1; }
   .item-name { font-size: 0.95rem; font-weight: 600; }
@@ -148,6 +161,11 @@
   <input id="pseudo-input" type="text" maxlength="20" placeholder="Ex: Marie" autocomplete="given-name">
 </div>
 
+<div class="allergen-wrap" id="allergen-wrap" style="display:none">
+  <label>⚠️ Allergène(s) à éviter (optionnel)</label>
+  <div class="allergen-pills" id="allergen-pills"></div>
+</div>
+
 <div id="menu-sections">
   <div style="color:#888;padding:20px">Chargement...</div>
 </div>
@@ -199,6 +217,7 @@
     <h2 id="modal-name"></h2>
     <p id="modal-desc"></p>
     <p id="modal-ingredients" style="font-size:0.8rem"></p>
+    <p id="modal-allergens" style="font-size:0.78rem;color:#e74c3c;font-weight:600"></p>
     <label for="modal-comment" style="font-size:0.8rem;color:var(--muted);display:block;margin-bottom:6px">Un mot pour le bar ? (optionnel)</label>
     <textarea id="modal-comment" maxlength="100" placeholder="Ex: virgin, sans glaçons..." style="width:100%;padding:10px 12px;background:var(--surface2);border:1px solid #ffffff15;border-radius:8px;color:var(--text);font-size:0.9rem;font-family:inherit;resize:vertical;min-height:44px;outline:none;margin-bottom:20px"></textarea>
     <div class="modal-btns">
@@ -217,6 +236,7 @@ let ingredients = {};
 let trendingIds = [];
 let pendingOrder = null;
 let proposeIngredientIds = [];
+let avoidAllergens = getAvoidAllergens();
 
 const TAG_ICONS = {
   "populaire":              "🔥",
@@ -227,22 +247,63 @@ const TAG_ICONS = {
 socket.on("menu_update", data => { menu = data; renderMenu(); });
 socket.on("ingredients_update", data => {
   ingredients = data;
+  renderAllergenPills();
+  renderMenu();
   if (document.getElementById("propose-modal").classList.contains("show")) renderProposeIngredientPicker();
 });
 socket.on("trending_update", data => { trendingIds = data; renderMenu(); });
 
 fetch("/api/menu").then(r => r.json()).then(data => { menu = data; renderMenu(); });
-fetch("/api/ingredients").then(r => r.json()).then(data => { ingredients = data; });
+fetch("/api/ingredients").then(r => r.json()).then(data => { ingredients = data; renderAllergenPills(); renderMenu(); });
 fetch("/api/trending").then(r => r.json()).then(data => { trendingIds = data; renderMenu(); });
 
 function ingredientNames(item) {
   return (item.ingredient_ids || []).map(iid => ingredients[iid]?.name).filter(Boolean);
 }
 
+function cocktailAllergens(item) {
+  const set = new Set();
+  (item.ingredient_ids || []).forEach(iid => (ingredients[iid]?.allergens || []).forEach(a => set.add(a)));
+  return [...set];
+}
+
+// ── Filtre allergènes (préférence par navigateur) ───────────────────────
+function getAvoidAllergens() {
+  try { return JSON.parse(localStorage.getItem("pm_avoid_allergens") || "[]"); }
+  catch { return []; }
+}
+
+function renderAllergenPills() {
+  const wrap = document.getElementById("allergen-wrap");
+  const pills = document.getElementById("allergen-pills");
+  const all = new Set();
+  Object.values(ingredients).forEach(ing => (ing.allergens || []).forEach(a => all.add(a)));
+
+  if (!all.size) { wrap.style.display = "none"; return; }
+  wrap.style.display = "block";
+
+  pills.innerHTML = [...all].sort((a, b) => a.localeCompare(b, "fr")).map(a => `
+    <button type="button" class="allergen-pill ${avoidAllergens.includes(a) ? 'active' : ''}" data-allergen="${escHtml(a)}">⚠️ ${escHtml(a)}</button>
+  `).join("");
+
+  pills.querySelectorAll(".allergen-pill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const a = btn.dataset.allergen;
+      const i = avoidAllergens.indexOf(a);
+      if (i === -1) avoidAllergens.push(a); else avoidAllergens.splice(i, 1);
+      localStorage.setItem("pm_avoid_allergens", JSON.stringify(avoidAllergens));
+      renderAllergenPills();
+      renderMenu();
+    });
+  });
+}
+
 function renderCard(id, item, showPrices) {
   const ingNames = ingredientNames(item);
+  const matchedAllergens = cocktailAllergens(item).filter(a => avoidAllergens.includes(a));
+  const blocked = item.available && matchedAllergens.length > 0;
   return `
-    <div class="item ${item.available ? 'available' : 'unavailable'}" data-id="${id}">
+    <div class="item ${!item.available ? 'unavailable' : (blocked ? 'blocked' : 'available')}" data-id="${id}">
       <div class="item-emoji">${item.emoji}</div>
       <div class="item-name">${escHtml(item.name)}</div>
       ${ingNames.length ? `<div class="item-desc">${escHtml(ingNames.join(" · "))}</div>` : '<div class="item-desc"></div>'}
@@ -252,9 +313,11 @@ function renderCard(id, item, showPrices) {
           ? `<span class="item-price">${item.price}€</span>`
           : `<span></span>`
         }
-        ${item.available
-          ? `<button class="order-btn" data-id="${id}" aria-label="Commander">+</button>`
-          : `<span class="item-status">Épuisé</span>`}
+        ${!item.available
+          ? `<span class="item-status">Épuisé</span>`
+          : blocked
+            ? `<span class="item-allergen-warning">⚠️ ${escHtml(matchedAllergens.join(", "))}</span>`
+            : `<button class="order-btn" data-id="${id}" aria-label="Commander">+</button>`}
       </div>
     </div>`;
 }
@@ -345,6 +408,8 @@ function renderMenu() {
       document.getElementById("modal-desc").textContent = item.description;
       const ingNames = ingredientNames(item);
       document.getElementById("modal-ingredients").textContent = ingNames.length ? ingNames.join(" · ") : "";
+      const allergens = cocktailAllergens(item);
+      document.getElementById("modal-allergens").textContent = allergens.length ? "⚠️ Allergènes : " + allergens.join(", ") : "";
       document.getElementById("modal-comment").value = "";
       document.getElementById("modal").classList.add("show");
     });
