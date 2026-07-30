@@ -14,16 +14,20 @@ A self-hosted, real-time dashboard for running a house party: a collaborative Sp
 - Cocktails are grouped into tags/categories, in an order you fully control
 - A "🔥 Popular" badge is computed automatically from the night's actual orders (and can also be pinned manually)
 - Guests can submit their own cocktail creations, built from existing ingredients, published instantly in their own dedicated section
+- Guests can flag allergens to avoid (per browser, no login) - matching cocktails get a visible warning instead of being hidden outright
+- A banner reminds guests to order shooters/specials directly at the bar, and to mention dietary variants (virgin, gluten-free...) as an order note
 
 **Ingredient-driven availability**
 - Cocktail availability is derived from ingredient stock, not set by hand
 - Toggle an ingredient off and every cocktail that needs it goes out of stock automatically - toggle it back on and they return, in real time
+- Allergens are tagged per ingredient and a cocktail's allergens are derived the same way, from whatever it's made of
 
 **Admin panel**
-- Order tracking (pending / settled), with per-order notes and, for guest-made cocktails, the recipe used
-- Full CRUD for cocktails and ingredients
+- Order tracking (pending / settled), with per-order notes, ingredients, and the recipe (private, never shown to guests)
+- Full CRUD for cocktails and ingredients, including allergen tags
 - One-tap availability toggling, meant to be used mid-party without friction
 - Spotify playback queue control
+- Optional phone push notification (via ntfy.sh) on every new order
 
 ## Tech stack
 
