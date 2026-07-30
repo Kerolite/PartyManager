@@ -37,7 +37,10 @@
   },
   "baileys": {
     "name": "Baileys",
-    "available": true
+    "available": true,
+    "allergens": [
+      "lactose"
+    ]
   },
   "jus_ananas": {
     "name": "Jus d'ananas",
