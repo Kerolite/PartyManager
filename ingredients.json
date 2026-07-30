@@ -114,5 +114,12 @@
   "sel_2": {
     "name": "Sel",
     "available": true
+  },
+  "jack_daniel": {
+    "name": "Jack Daniel",
+    "available": true,
+    "allergens": [
+      "gluten"
+    ]
   }
 }

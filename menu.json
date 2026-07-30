@@ -278,7 +278,7 @@
   },
   "Jack_and_coke": {
     "name": "Jack and Coke",
-    "price": 0,
+    "price": 0.0,
     "available": true,
     "emoji": "🤠",
     "description": "",
@@ -287,9 +287,10 @@
       "classique"
     ],
     "ingredient_ids": [
-      "whisky",
-      "cola"
-    ]
+      "cola",
+      "jack_daniel"
+    ],
+    "recipe": ""
   },
   "Jagerbomb": {
     "name": "JÄGERBOMB",
