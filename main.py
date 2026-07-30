@@ -20,6 +20,28 @@ SCOPE         = "user-read-playback-state user-modify-playback-state streaming"
 if not CLIENT_ID or not CLIENT_SECRET:
     print("⚠️  SPOTIFY_CLIENT_ID / SPOTIFY_CLIENT_SECRET manquants - copie .env.example en .env et renseigne-les.")
 
+# ── Config notifications (ntfy.sh) ──────────────────────────────────────────
+NTFY_TOPIC = os.getenv("NTFY_TOPIC")
+
+def notify_new_order(order_obj):
+    if not NTFY_TOPIC:
+        return
+    def _send():
+        try:
+            req.post(
+                f"https://ntfy.sh/{NTFY_TOPIC}",
+                data=f"{order_obj['pseudo']} - {order_obj['name']}{' (' + order_obj['comment'] + ')' if order_obj['comment'] else ''}".encode("utf-8"),
+                headers={
+                    "Title": "Nouvelle commande !",
+                    "Tags": "cocktail",
+                    "Priority": "high",
+                },
+                timeout=5,
+            )
+        except Exception:
+            pass
+    threading.Thread(target=_send, daemon=True).start()
+
 # ── State global ────────────────────────────────────────────────────────────
 state = {
     "access_token":  None,
@@ -364,6 +386,7 @@ def order():
     }
     orders.append(order_obj)
     socketio.emit("new_order", order_obj)
+    notify_new_order(order_obj)
     broadcast_trending()
     return jsonify({"ok": True})
 

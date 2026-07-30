@@ -54,6 +54,8 @@ SPOTIFY_CLIENT_SECRET=your_client_secret
 
 In your Spotify app settings, add `http://127.0.0.1:5000/callback` as a Redirect URI.
 
+**Optional: phone notifications on new orders.** Install the [ntfy](https://ntfy.sh) app (iOS/Android), pick a hard-to-guess topic name, subscribe to it in the app, then set `NTFY_TOPIC=your_topic_name` in `.env`. Every order will now push a notification to your phone, even locked/in the background.
+
 `menu.json` and `ingredients.json` ship with this project's actual party menu. To start from a blank slate instead, replace them with the provided templates:
 
 ```bash
