@@ -29,6 +29,10 @@
   .logo { width: 36px; height: 36px; background: var(--accent); border-radius: 50%; display: grid; place-items: center; font-size: 1.1rem; flex-shrink: 0; }
   header h1 { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.02em; }
   .header-links { margin-left: auto; display: flex; gap: 8px; }
+  .mode-badge { font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 20px; white-space: nowrap; cursor: help; border: 1px solid currentColor; }
+  .mode-badge.nonprofit { color: #a78bfa; background: #a78bfa14; }
+  .mode-badge.official { color: #1ed760; background: #1ed76014; }
+  [hidden] { display: none !important; }
   .pill-link { color: var(--muted); text-decoration: none; font-size: 0.82rem; border: 1px solid #ffffff15; padding: 6px 12px; border-radius: 20px; white-space: nowrap; transition: border-color .2s, color .2s; }
   .pill-link:hover { border-color: var(--accent); color: var(--accent); }
 
@@ -170,6 +174,7 @@
 <header>
   <div class="logo">🍸</div>
   <h1>Gestion des cocktails</h1>
+  <span class="mode-badge" id="mode-badge" title="Mode réglé dans menu.json → settings.mode (&quot;nonprofit&quot; ou &quot;official&quot;)" hidden></span>
   <div class="header-links">
     <a href="/admin" class="pill-link">⚡ Commandes</a>
     <a href="/admin/ingredients" class="pill-link">🧪 Ingrédients</a>
@@ -231,7 +236,7 @@
 
     <div id="avail-preview" class="avail-status ok">✅ Disponible</div>
 
-    <div class="field">
+    <div class="field" id="price-field">
       <label for="f-price">Prix (€)</label>
       <input id="f-price" type="number" step="0.1" min="0" value="0">
     </div>
@@ -266,9 +271,21 @@ let editingId = null;
 let currentTags = [];
 let currentIngredientIds = [];
 
-socket.on("menu_update", data => { menu = data; renderList(); renderCategoryOrder(); });
+// Mode non lucratif vs officiel - réglé uniquement dans menu.json → settings.mode
+const isNonprofit = () => menu.settings?.mode === "nonprofit";
+
+function applyMode() {
+  const nonprofit = isNonprofit();
+  const badge = document.getElementById("mode-badge");
+  badge.textContent = nonprofit ? "🤝 Non lucratif" : "💶 Officiel";
+  badge.className = `mode-badge ${nonprofit ? "nonprofit" : "official"}`;
+  badge.hidden = false;
+  document.getElementById("price-field").hidden = nonprofit;
+}
+
+socket.on("menu_update", data => { menu = data; applyMode(); renderList(); renderCategoryOrder(); });
 socket.on("ingredients_update", data => { ingredients = data; renderList(); if (document.getElementById("modal").classList.contains("show")) renderIngredientPicker(); });
-fetch("/api/menu").then(r => r.json()).then(data => { menu = data; renderList(); renderCategoryOrder(); });
+fetch("/api/menu").then(r => r.json()).then(data => { menu = data; applyMode(); renderList(); renderCategoryOrder(); });
 fetch("/api/ingredients").then(r => r.json()).then(data => { ingredients = data; renderList(); });
 
 // ── Ordre des catégories ─────────────────────────────────────────────────
@@ -358,7 +375,12 @@ function renderList() {
         ${item.description ? `<div class="item-desc">${escHtml(item.description)}</div>` : ''}
         ${ingNames.length ? `<div class="item-desc">🧪 ${escHtml(ingNames.join(", "))}</div>` : ''}
         ${item.recipe ? `<div class="item-desc">📝 ${escHtml(item.recipe)}</div>` : ''}
-        <div class="item-price">${item.price}€${!item.available ? ` · Manque : ${escHtml(missing.join(", ") || '?')}` : ''}</div>
+        ${(() => {
+          const parts = [];
+          if (!isNonprofit()) parts.push(`${item.price}€`);
+          if (!item.available) parts.push(`Manque : ${escHtml(missing.join(", ") || '?')}`);
+          return parts.length ? `<div class="item-price">${parts.join(" · ")}</div>` : '';
+        })()}
         ${(item.tags || []).length ? `<div class="item-tags">${item.tags.map(t => `<span class="tag-chip">${escHtml(t)}</span>`).join("")}</div>` : ''}
       </div>
       <div class="item-actions">
@@ -525,10 +547,11 @@ document.getElementById("modal-confirm").onclick = async () => {
     emoji:          document.getElementById("f-emoji").value.trim() || "🍹",
     description:    document.getElementById("f-desc").value.trim(),
     recipe:         document.getElementById("f-recipe").value.trim(),
-    price:          parseFloat(document.getElementById("f-price").value) || 0,
     tags:           currentTags,
     ingredient_ids: currentIngredientIds,
   };
+  // En non lucratif le prix est masqué : on ne l'envoie pas, pour conserver celui déjà stocké
+  if (!isNonprofit()) payload.price = parseFloat(document.getElementById("f-price").value) || 0;
 
   const url = editingId ? "/api/admin/menu" : "/api/admin/menu/create";
   if (editingId) payload.id = editingId;

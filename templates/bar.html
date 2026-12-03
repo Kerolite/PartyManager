@@ -333,7 +333,7 @@ function categoryLabel(tag) {
 
 function renderMenu() {
   const container = document.getElementById("menu-sections");
-  const showPrices = menu.settings?.show_prices ?? true;
+  const showPrices = menu.settings?.mode !== "nonprofit";
   const categoryOrder = menu.settings?.category_order || [];
   const entries = Object.entries(menu).filter(([id]) => id !== "settings");
 
@@ -399,7 +399,7 @@ function renderMenu() {
       if (!item) return;
       pendingOrder = id;
       document.getElementById("modal-emoji").textContent = item.emoji;
-      const showPrices = menu.settings?.show_prices ?? true;
+      const showPrices = menu.settings?.mode !== "nonprofit";
 
       document.getElementById("modal-name").textContent =
         showPrices

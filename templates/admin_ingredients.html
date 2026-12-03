@@ -29,6 +29,10 @@
   .logo { width: 36px; height: 36px; background: var(--accent); border-radius: 50%; display: grid; place-items: center; font-size: 1.1rem; flex-shrink: 0; }
   header h1 { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.02em; }
   .header-links { margin-left: auto; display: flex; gap: 8px; }
+  .mode-badge { font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 20px; white-space: nowrap; cursor: help; border: 1px solid currentColor; }
+  .mode-badge.nonprofit { color: #a78bfa; background: #a78bfa14; }
+  .mode-badge.official { color: #1ed760; background: #1ed76014; }
+  [hidden] { display: none !important; }
   .pill-link { color: var(--muted); text-decoration: none; font-size: 0.82rem; border: 1px solid #ffffff15; padding: 6px 12px; border-radius: 20px; white-space: nowrap; transition: border-color .2s, color .2s; }
   .pill-link:hover { border-color: var(--accent); color: var(--accent); }
 
@@ -143,6 +147,7 @@
 <header>
   <div class="logo">🧪</div>
   <h1>Gestion des ingrédients</h1>
+  <span class="mode-badge" id="mode-badge" title="Mode réglé dans menu.json → settings.mode (&quot;nonprofit&quot; ou &quot;official&quot;)" hidden></span>
   <div class="header-links">
     <a href="/admin/cocktails" class="pill-link">🍸 Cocktails</a>
     <a href="/admin" class="pill-link">⚡ Commandes</a>
@@ -194,6 +199,17 @@ let ingredients = {};
 
 socket.on("ingredients_update", data => { ingredients = data; renderList(); });
 fetch("/api/ingredients").then(r => r.json()).then(data => { ingredients = data; renderList(); });
+
+// Badge du mode (non lucratif / officiel) - réglé uniquement dans menu.json → settings.mode
+function applyMode(menu) {
+  const nonprofit = menu.settings?.mode === "nonprofit";
+  const badge = document.getElementById("mode-badge");
+  badge.textContent = nonprofit ? "🤝 Non lucratif" : "💶 Officiel";
+  badge.className = `mode-badge ${nonprofit ? "nonprofit" : "official"}`;
+  badge.hidden = false;
+}
+socket.on("menu_update", applyMode);
+fetch("/api/menu").then(r => r.json()).then(applyMode);
 
 function renderList() {
   const list = document.getElementById("ingredient-list");

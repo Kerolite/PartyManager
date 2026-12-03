@@ -1,6 +1,6 @@
 {
   "settings": {
-    "show_prices": true,
+    "mode": "official",
     "category_order": [
       "classique",
       "long drink",

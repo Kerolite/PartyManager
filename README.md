@@ -22,6 +22,11 @@ A self-hosted, real-time dashboard for running a house party: a collaborative Sp
 - Toggle an ingredient off and every cocktail that needs it goes out of stock automatically - toggle it back on and they return, in real time
 - Allergens are tagged per ingredient and a cocktail's allergens are derived the same way, from whatever it's made of
 
+**Non-profit vs official mode**
+- Set once in `menu.json` → `settings.mode`: `"nonprofit"` (private party, nothing is sold) or `"official"` (prices and revenue)
+- Non-profit: no prices anywhere (bar and admin), no revenue stat, orders are tracked as "À préparer / Servies" instead of "En attente / Réglées". Stored prices are kept, so switching back loses nothing
+- The active mode is shown as a badge on every admin page. It's config-only on purpose (it can't be flipped from the UI mid-party) and is hot-reloaded when `menu.json` changes
+
 **Admin panel**
 - Order tracking (pending / settled), with per-order notes, ingredients, and the recipe (private, never shown to guests)
 - Full CRUD for cocktails and ingredients, including allergen tags

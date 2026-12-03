@@ -1,6 +1,6 @@
 {
   "settings": {
-    "show_prices": false,
+    "mode": "nonprofit",
     "category_order": [
       "populaire",
       "sélection du barman",

@@ -55,9 +55,25 @@ state = {
 MENU_FILE        = os.path.join(os.path.dirname(os.path.abspath(__file__)), "menu.json")
 INGREDIENTS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ingredients.json")
 
+MODES = ("nonprofit", "official")
+
+def normalize_mode(menu):
+    """Ensure settings.mode is 'nonprofit' or 'official'. Falls back on the legacy show_prices flag.
+    The mode is config-only: set it in menu.json, it can't be changed from the admin UI."""
+    settings = menu.setdefault("settings", {})
+    mode = settings.get("mode")
+    if mode not in MODES:
+        mode = "nonprofit" if settings.get("show_prices") is False else "official"
+    settings["mode"] = mode
+    settings.pop("show_prices", None)
+    return menu
+
+def get_mode():
+    return bar_menu.get("settings", {}).get("mode", "official")
+
 def load_menu():
     with open(MENU_FILE, "r", encoding="utf-8") as f:
-        return json.load(f)
+        return normalize_mode(json.load(f))
 
 def load_ingredients():
     if not os.path.exists(INGREDIENTS_FILE):
@@ -465,8 +481,6 @@ def update_settings():
     settings = bar_menu.setdefault("settings", {})
     if "category_order" in data and isinstance(data["category_order"], list):
         settings["category_order"] = [str(t).strip().lower() for t in data["category_order"] if str(t).strip()]
-    if "show_prices" in data:
-        settings["show_prices"] = bool(data["show_prices"])
     save_menu()
     socketio.emit("menu_update", bar_menu)
     return jsonify({"ok": True})
@@ -656,7 +670,8 @@ if __name__ == "__main__":
     print(f"   Admin    → http://127.0.0.1:5000/admin")
     print(f"   Jukebox  → http://{ip}:5000/")
     print(f"   Bar      → http://{ip}:5000/bar")
-    print(f"\n   IP : {ip}\n")
+    print(f"\n   IP   : {ip}")
+    print(f"   Mode : {'🤝 Non lucratif' if get_mode() == 'nonprofit' else '💶 Officiel'} (menu.json → settings.mode)\n")
     threading.Thread(
     target=watch_menu,
     daemon=True

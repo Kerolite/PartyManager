@@ -29,6 +29,9 @@
   .logo { width: 36px; height: 36px; background: #7c3aed; border-radius: 50%; display: grid; place-items: center; font-size: 1.1rem; flex-shrink: 0; }
   header h1 { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.02em; }
   .header-links { margin-left: auto; display: flex; gap: 8px; }
+  .mode-badge { font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 20px; white-space: nowrap; cursor: help; border: 1px solid currentColor; }
+  .mode-badge.nonprofit { color: #a78bfa; background: #a78bfa14; }
+  .mode-badge.official { color: var(--green); background: #1ed76014; }
   .pill-link { color: var(--muted); text-decoration: none; font-size: 0.82rem; border: 1px solid #ffffff15; padding: 6px 12px; border-radius: 20px; white-space: nowrap; transition: border-color .2s, color .2s; }
   .pill-link:hover { border-color: var(--accent); color: var(--accent); }
 
@@ -131,6 +134,7 @@
 <header>
   <div class="logo">⚡</div>
   <h1>Commandes</h1>
+  <span class="mode-badge" id="mode-badge" title="Mode réglé dans menu.json → settings.mode (&quot;nonprofit&quot; ou &quot;official&quot;)" hidden></span>
   <div class="header-links">
     <a href="/" class="pill-link">🎵 Jukebox</a>
     <a href="/bar" class="pill-link">🍹 Bar</a>
@@ -154,15 +158,15 @@
         <div class="stat-label">Commandes</div>
       </div>
       <div class="stat">
-        <div class="stat-val green" id="stat-revenue">0€</div>
-        <div class="stat-label">CA estimé</div>
+        <div class="stat-val green" id="stat-second">0€</div>
+        <div class="stat-label" id="stat-second-label">CA estimé</div>
       </div>
     </div>
 
     <div class="toolbar">
       <div class="subtabs">
-        <button class="subtab-btn active" data-subtab="pending">En attente <span id="count-pending">(0)</span></button>
-        <button class="subtab-btn" data-subtab="paid">Réglées <span id="count-paid">(0)</span></button>
+        <button class="subtab-btn active" data-subtab="pending"><span id="label-pending">En attente</span> <span id="count-pending">(0)</span></button>
+        <button class="subtab-btn" data-subtab="paid"><span id="label-paid">Réglées</span> <span id="count-paid">(0)</span></button>
       </div>
       <button class="btn-clear" id="clear-btn">Effacer tout</button>
     </div>
@@ -227,7 +231,35 @@ socket.on("order_deleted", ({ order_id }) => {
   updateStats();
 });
 
-socket.on("menu_update", data => { menuData = data; updateStats(); });
+// Mode non lucratif vs officiel - réglé uniquement dans menu.json → settings.mode
+const LABELS = {
+  official: {
+    badge: "💶 Officiel", pending: "En attente", paid: "Réglées",
+    emptyPending: "Aucune commande pour l'instant", emptyPaid: "Aucune commande réglée",
+    markDone: "Marquer réglée",
+  },
+  nonprofit: {
+    badge: "🤝 Non lucratif", pending: "À préparer", paid: "Servies",
+    emptyPending: "Aucune commande à préparer", emptyPaid: "Aucune commande servie",
+    markDone: "Marquer servie",
+  },
+};
+const currentMode = () => menuData.settings?.mode === "nonprofit" ? "nonprofit" : "official";
+const L = () => LABELS[currentMode()];
+
+function applyMode() {
+  const mode = currentMode();
+  const badge = document.getElementById("mode-badge");
+  badge.textContent = L().badge;
+  badge.className = `mode-badge ${mode}`;
+  badge.hidden = false;
+  document.getElementById("label-pending").textContent = L().pending;
+  document.getElementById("label-paid").textContent = L().paid;
+  renderOrders();
+  updateStats();
+}
+
+socket.on("menu_update", data => { menuData = data; applyMode(); });
 socket.on("ingredients_update", data => { ingredientsData = data; renderAvailability(); });
 
 // Initialize
@@ -238,7 +270,7 @@ fetch("/api/admin/orders").then(r => r.json()).then(data => {
 });
 fetch("/api/menu").then(r => r.json()).then(data => {
   menuData = data;
-  updateStats();
+  applyMode();
 });
 fetch("/api/ingredients").then(r => r.json()).then(data => {
   ingredientsData = data;
@@ -302,8 +334,8 @@ function renderOrders(highlightFirst = false) {
   document.getElementById("count-pending").textContent = `(${pending.length})`;
   document.getElementById("count-paid").textContent = `(${paid.length})`;
 
-  renderOrderList("orders-list-pending", pending, "Aucune commande pour l'instant", highlightFirst);
-  renderOrderList("orders-list-paid", paid, "Aucune commande réglée", false);
+  renderOrderList("orders-list-pending", pending, L().emptyPending, highlightFirst);
+  renderOrderList("orders-list-paid", paid, L().emptyPaid, false);
 
   if (highlightFirst) {
     setTimeout(() => {
@@ -333,7 +365,7 @@ function renderOrderList(elId, list, emptyMsg, highlightFirst) {
       </div>
       <div class="order-time">${escHtml(o.time)}</div>
       <div class="order-actions">
-        <button class="icon-btn paid-btn" data-action="${o.paid ? 'unpaid' : 'paid'}" data-id="${o.order_id}" aria-label="${o.paid ? 'Annuler' : 'Marquer réglée'}">${o.paid ? '↺' : '✓'}</button>
+        <button class="icon-btn paid-btn" data-action="${o.paid ? 'unpaid' : 'paid'}" data-id="${o.order_id}" aria-label="${o.paid ? 'Annuler' : L().markDone}" title="${o.paid ? 'Annuler' : L().markDone}">${o.paid ? '↺' : '✓'}</button>
         <button class="icon-btn danger" data-action="delete" data-id="${o.order_id}" aria-label="Supprimer">🗑️</button>
       </div>
     </div>`).join("");
@@ -364,11 +396,19 @@ async function deleteOrder(orderId) {
 
 function updateStats() {
   document.getElementById("stat-total").textContent = orders.length;
+  const val = document.getElementById("stat-second");
+  const label = document.getElementById("stat-second-label");
+  if (currentMode() === "nonprofit") {
+    val.textContent = orders.filter(o => o.paid).length;
+    label.textContent = "Servies";
+    return;
+  }
   const revenue = orders.reduce((sum, o) => {
     const item = Object.values(menuData).find(m => m.name === o.name);
     return sum + (item ? item.price : 0);
   }, 0);
-  document.getElementById("stat-revenue").textContent = revenue + "€";
+  val.textContent = revenue + "€";
+  label.textContent = "CA estimé";
 }
 
 document.getElementById("clear-btn").addEventListener("click", () => {
